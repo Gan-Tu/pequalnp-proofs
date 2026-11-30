@@ -487,6 +487,551 @@ theorem compile (gs : List Gate) (out : ℕ) (hg : ∀ g ∈ gs, legal g)
         exact ⟨t,ht,Or.inr ⟨a,ha,b,hb,ne,new,op,run⟩⟩
 
 
+abbrev Z := ℕ × ℕ
+
+def st (n : ℕ) (f : ℕ → Bool) : Bool := Nat.rec (motive := fun _ => Bool) (f 0) (fun m _ => f m) (Nat.succ n)
+def bor (x y : Bool) : Bool := Bool.rec (motive := fun _ => Bool) y true x
+def band (x y : Bool) : Bool := Bool.rec (motive := fun _ => Bool) false y x
+def bnot (x : Bool) : Bool := Bool.rec (motive := fun _ => Bool) true false x
+theorem st_eq (n : ℕ) (f : ℕ → Bool) : st n f = f n := rfl
+theorem bor_eq (x y : Bool) : bor x y = (x || y) := by cases x <;> rfl
+theorem band_eq (x y : Bool) : band x y = (x && y) := by cases x <;> rfl
+theorem bnot_eq (x : Bool) : bnot x = !x := by cases x <;> rfl
+
+def sepN (P x : ℕ) : ℕ := Nat.mod (Nat.xor (Nat.shiftRight x 128) x) P
+def enc (w : W) : Z := (w.toNat, (sep w).toNat)
+def cutsZ (zs : List Z) : ℕ := List.rec (motive := fun _ => ℕ) 0 (fun z _ ih => Nat.lor z.2 ih) zs
+def isGoalZ (G M : ℕ) (zs : List Z) : Bool :=
+  List.rec (motive := fun _ => Bool) false
+    (fun z t _ => List.rec (motive := fun _ => Bool) (bor (Nat.beq z.1 G) (Nat.beq z.1 M)) (fun _ _ _ => false) t) zs
+def revApp (pre t : List Z) : List Z :=
+  List.rec (motive := fun _ => List Z → List Z) (fun acc => acc) (fun x _ ih acc => ih (x :: acc)) pre t
+def stL (l : List Z) (k : List Z → Bool) : Bool :=
+  List.rec (motive := fun _ => Bool) (k []) (fun x t _ => k (x :: t)) l
+def forceL (l : List Z) : (List Z → Bool) → Bool :=
+  List.rec (motive := fun _ => (List Z → Bool) → Bool) (fun k => k [])
+    (fun z _ ih k => st z.1 fun a => st z.2 fun b => ih (fun r => k ((a, b) :: r))) l
+abbrev Z3 := Z × ℕ
+def stripK (t : List Z3) : (List Z → Bool) → Bool :=
+  List.rec (motive := fun _ => (List Z → Bool) → Bool) (fun k => k [])
+    (fun p _ ih k => Prod.rec (motive := fun _ => Bool) (fun z _ => ih (fun r => k (z :: r))) p) t
+def mkR (pre : List Z) (t : List Z3) (k : List Z → Bool) : Bool :=
+  stripK t fun s => stL (revApp pre s) k
+def sufFin (k : List Z3 → ℕ → Bool) (z : Z) (ts : List Z3) (c c' : ℕ) : Bool := k ((z, c) :: ts) c'
+def sufStep (k : List Z3 → ℕ → Bool) (z : Z) (ts : List Z3) (c : ℕ) : Bool := st (Nat.lor z.2 c) (sufFin k z ts c)
+def sufK (zs : List Z) : (List Z3 → ℕ → Bool) → Bool :=
+  List.rec (motive := fun _ => (List Z3 → ℕ → Bool) → Bool) (fun k => k [] 0) (fun z _ ih k => ih (sufStep k z)) zs
+def stepB (f : Z → List Z → List Z3 → ℕ → Bool) (t : List Z3) (ih : List Z → ℕ → Bool) (pre : List Z) (cp : ℕ)
+    (zb : Z) (suf : ℕ) : Bool :=
+  Bool.rec (motive := fun _ => Bool) (ih (zb :: pre) (Nat.lor zb.2 cp)) true (f zb pre t (Nat.lor cp suf))
+def loopB (f : Z → List Z → List Z3 → ℕ → Bool) (t : List Z3) (pre : List Z) (cp : ℕ) : Bool :=
+  List.rec (motive := fun _ => List Z → ℕ → Bool) (fun _ _ => false)
+    (fun b t ih pre cp => Prod.rec (motive := fun _ => Bool) (stepB f t ih pre cp) b) t pre cp
+def stepA (f : Z → Z → List Z → List Z3 → ℕ → Bool) (t : List Z3) (ih : List Z → ℕ → Bool) (pre : List Z) (cp : ℕ)
+    (za : Z) (_suf : ℕ) : Bool :=
+  Bool.rec (motive := fun _ => Bool) (ih (za :: pre) (Nat.lor za.2 cp)) true (loopB (f za) t pre cp)
+def loopA (f : Z → Z → List Z → List Z3 → ℕ → Bool) (ws : List Z3) (pre : List Z) (cp : ℕ) : Bool :=
+  List.rec (motive := fun _ => List Z → ℕ → Bool) (fun _ _ => false)
+    (fun a t ih pre cp => Prod.rec (motive := fun _ => Bool) (stepA f t ih pre cp) a) ws pre cp
+def tryZ (P M extra : ℕ) (next : ℕ → List Z → Bool) (base : ℕ) (a b : Z) (r : List Z) (w : ℕ) : Bool :=
+  st (sepN P w) fun sw => st (Nat.lor sw base) fun v =>
+    bor (band (Nat.beq v M) (next extra ((w, sw) :: r)))
+      (bor (band (bnot (Nat.beq extra 0)) (st (Nat.sub extra 1) fun e =>
+              bor (band (Nat.beq (Nat.lor v a.2) M) (next e ((w, sw) :: a :: r)))
+                  (band (Nat.beq (Nat.lor v b.2) M) (next e ((w, sw) :: b :: r)))))
+           (band (Nat.ble 2 extra) (band (Nat.beq (Nat.lor (Nat.lor v a.2) b.2) M)
+              (st (Nat.sub extra 2) fun e => next e ((w, sw) :: a :: b :: r)))))
+def tryR (P M extra : ℕ) (next : ℕ → List Z → Bool) (base : ℕ) (a b : Z) (pre : List Z) (t : List Z3) (w : ℕ) : Bool :=
+  st (sepN P w) fun sw => st (Nat.lor sw base) fun v =>
+    bor (band (Nat.beq v M) (mkR pre t fun r => next extra ((w, sw) :: r)))
+      (bor (band (bnot (Nat.beq extra 0)) (st (Nat.sub extra 1) fun e =>
+              bor (band (Nat.beq (Nat.lor v a.2) M) (mkR pre t fun r => next e ((w, sw) :: a :: r)))
+                  (band (Nat.beq (Nat.lor v b.2) M) (mkR pre t fun r => next e ((w, sw) :: b :: r)))))
+           (band (Nat.ble 2 extra) (band (Nat.beq (Nat.lor (Nat.lor v a.2) b.2) M)
+              (st (Nat.sub extra 2) fun e => mkR pre t fun r => next e ((w, sw) :: a :: b :: r)))))
+def dispB (P M F extra : ℕ) (next : ℕ → List Z → Bool) (base : ℕ) (a b : Z) (r : List Z) : Bool :=
+  bor (st (Nat.land a.1 b.1) (tryZ P M extra next base a b r))
+    (bor (st (Nat.lor a.1 b.1) (tryZ P M extra next base a b r))
+      (bor (st (Nat.land a.1 (Nat.sub F b.1)) (tryZ P M extra next base a b r))
+           (st (Nat.land b.1 (Nat.sub F a.1)) (tryZ P M extra next base a b r))))
+def dispR (P M F extra : ℕ) (next : ℕ → List Z → Bool) (a b : Z) (base : ℕ) (pre : List Z) (t : List Z3) : Bool :=
+  bor (st (Nat.land a.1 b.1) (tryR P M extra next base a b pre t))
+    (bor (st (Nat.lor a.1 b.1) (tryR P M extra next base a b pre t))
+      (bor (st (Nat.land a.1 (Nat.sub F b.1)) (tryR P M extra next base a b pre t))
+           (st (Nat.land b.1 (Nat.sub F a.1)) (tryR P M extra next base a b pre t))))
+def dispH (P M F extra : ℕ) (next : ℕ → List Z → Bool) (a b : Z) (base : ℕ) (pre : List Z) (t : List Z3) : Bool :=
+  Bool.rec (motive := fun _ => Bool) (dispR P M F extra next a b base pre t)
+    (mkR pre t fun r => dispB P M F extra next base a b r) (Nat.ble 2 extra)
+def dispZ (P M F extra : ℕ) (next : ℕ → List Z → Bool) (a b : Z) (r : List Z) : Bool :=
+  st (cutsZ r) fun base => dispB P M F extra next base a b r
+def dispHf (P M F extra : ℕ) (next : ℕ → List Z → Bool) (a b : Z) (pre : List Z) (t : List Z3) (base : ℕ) : Bool :=
+  dispH P M F extra next a b base pre t
+def try0d (nx : List Z → Bool) (w sw : ℕ) (r : List Z) : Bool := nx ((w, sw) :: r)
+def try0e (nx : List Z → Bool) (pre : List Z) (t : List Z3) (w sw : ℕ) : Bool := mkR pre t (try0d nx w sw)
+def try0c (P : ℕ) (nx : List Z → Bool) (pre : List Z) (t : List Z3) (w : ℕ) : Bool :=
+  st (sepN P w) (try0e nx pre t w)
+def disp0 (P M F : ℕ) (nx : List Z → Bool) (a b : Z) (pre : List Z) (t : List Z3) (base : ℕ) : Bool :=
+  Bool.rec (motive := fun _ => Bool)
+    (Bool.rec (motive := fun _ => Bool)
+      (Bool.rec (motive := fun _ => Bool)
+        (Bool.rec (motive := fun _ => Bool) false (st (Nat.land b.1 (Nat.sub F a.1)) (try0c P nx pre t))
+          (Nat.beq (Nat.lor (sepN P (Nat.land b.1 (Nat.sub F a.1))) base) M))
+        true
+        (Bool.rec (motive := fun _ => Bool) false (st (Nat.land a.1 (Nat.sub F b.1)) (try0c P nx pre t))
+          (Nat.beq (Nat.lor (sepN P (Nat.land a.1 (Nat.sub F b.1))) base) M)))
+      true
+      (Bool.rec (motive := fun _ => Bool) false (st (Nat.lor a.1 b.1) (try0c P nx pre t))
+        (Nat.beq (Nat.lor (sepN P (Nat.lor a.1 b.1)) base) M)))
+    true
+    (Bool.rec (motive := fun _ => Bool) false (st (Nat.land a.1 b.1) (try0c P nx pre t))
+      (Nat.beq (Nat.lor (sepN P (Nat.land a.1 b.1)) base) M))
+def fastK (P M F : ℕ) (nx : List Z → Bool) (ts : List Z3) (_c : ℕ) : Bool := loopA (disp0 P M F nx) ts [] 0
+def genK (P M F extra : ℕ) (next : ℕ → List Z → Bool) (ts : List Z3) (_c : ℕ) : Bool :=
+  loopA (dispHf P M F extra next) ts [] 0
+def optimizedZ (P M F G k : ℕ) : ℕ → List Z → Bool :=
+  Nat.rec (motive := fun _ => ℕ → List Z → Bool) (fun _ zs => isGoalZ G M zs)
+    (fun _ ih extra zs => Bool.rec (motive := fun _ => Bool)
+      (Bool.rec (motive := fun _ => Bool) (sufK zs (genK P M F extra ih)) (sufK zs (fastK P M F (ih 0)))
+        (Nat.beq extra 0))
+      true (isGoalZ G M zs)) k
+def zipK (P : ℕ) (ws : List ℕ) : (List Z → Bool) → Bool :=
+  List.rec (motive := fun _ => (List Z → Bool) → Bool) (fun k => k [])
+    (fun w _ ih k => st w fun w' => st (sepN P w') fun s => ih (fun r => k ((w', s) :: r))) ws
+def searchZ (n : ℕ) (inputs : List ℕ) : Bool :=
+  st (Nat.pow 2 128) fun P => st (Nat.sub P 1) fun M => st (Nat.sub (Nat.pow 2 256) 1) fun F => st (Nat.mul M P) fun G =>
+    zipK P inputs fun zs => zs.sublists.any fun s0 => forceL s0 fun s =>
+      decide (s.length ≤ n + 1) && (Nat.beq (cutsZ s) M && st (n + 1 - s.length) fun e => optimizedZ P M F G n e s)
+
+theorem revApp_eq (pre t : List Z) : revApp pre t = pre.reverse ++ t := by
+  induction pre generalizing t with
+  | nil => rfl
+  | cons x pre ih => show revApp pre (x :: t) = _; rw [ih]; simp
+
+theorem stL_eq (l : List Z) (k : List Z → Bool) : stL l k = k l := by
+  cases l <;> rfl
+
+theorem forceL_eq (l : List Z) (k : List Z → Bool) : forceL l k = k l := by
+  induction l generalizing k with
+  | nil => rfl
+  | cons z t ih =>
+    show st z.1 (fun a => st z.2 fun b => forceL t (fun r => k ((a, b) :: r))) = _
+    rw [st_eq, st_eq, ih]
+
+def triples : List Z → List Z3
+  | [] => []
+  | z :: t => (z, cutsZ t) :: triples t
+
+theorem strip_triples (t : List Z) : (triples t).map Prod.fst = t := by
+  induction t with
+  | nil => rfl
+  | cons z t ih => simp [triples, ih]
+
+theorem stripK_eq (t : List Z3) (k : List Z → Bool) : stripK t k = k (t.map Prod.fst) := by
+  induction t generalizing k with
+  | nil => rfl
+  | cons p t ih =>
+    obtain ⟨z, c⟩ := p
+    show stripK t (fun r => k (z :: r)) = _
+    rw [ih]; rfl
+
+theorem mkR_eq (pre : List Z) (t : List Z3) (k : List Z → Bool) :
+    mkR pre t k = k (pre.reverse ++ t.map Prod.fst) := by
+  unfold mkR
+  rw [stripK_eq, stL_eq, revApp_eq]
+
+theorem rec_or (x y : Bool) : Bool.rec (motive := fun _ => Bool) y true x = (x || y) := by cases x <;> rfl
+theorem rec_and (x y : Bool) : Bool.rec (motive := fun _ => Bool) false y x = (x && y) := by cases x <;> rfl
+
+theorem sufK_eq (zs : List Z) (k : List Z3 → ℕ → Bool) : sufK zs k = k (triples zs) (cutsZ zs) := by
+  induction zs generalizing k with
+  | nil => rfl
+  | cons z t ih =>
+    show sufK t (sufStep k z) = _
+    rw [ih]; rfl
+
+theorem cutsZ_append (x y : List Z) : cutsZ (x ++ y) = Nat.lor (cutsZ x) (cutsZ y) := by
+  induction x with
+  | nil => show cutsZ y = Nat.lor 0 (cutsZ y); simp
+  | cons z t ih =>
+    show Nat.lor z.2 (cutsZ (t ++ y)) = Nat.lor (Nat.lor z.2 (cutsZ t)) (cutsZ y)
+    rw [ih]; exact (Nat.lor_assoc _ _ _).symm
+
+theorem cutsZ_reverse (x : List Z) : cutsZ x.reverse = cutsZ x := by
+  induction x with
+  | nil => rfl
+  | cons z t ih =>
+    rw [List.reverse_cons, cutsZ_append, ih]
+    show Nat.lor (cutsZ t) (Nat.lor z.2 0) = Nat.lor z.2 (cutsZ t)
+    rw [show Nat.lor z.2 0 = z.2 from Nat.or_zero _]; exact Nat.lor_comm _ _
+
+theorem loopB_eq (f : Z → List Z → List Z3 → ℕ → Bool) (g : Z → ℕ → List Z → Bool)
+    (hf : ∀ b pre t base, f b pre t base = g b base (pre.reverse ++ t.map Prod.fst)) (t pre : List Z) :
+    loopB f (triples t) pre (cutsZ pre) =
+      (singles t).any (fun p => g p.1 (cutsZ (pre.reverse ++ p.2)) (pre.reverse ++ p.2)) := by
+  induction t generalizing pre with
+  | nil => rfl
+  | cons b t ih =>
+    show Bool.rec (motive := fun _ => Bool) (loopB f (triples t) (b :: pre) (Nat.lor b.2 (cutsZ pre))) true
+      (f b pre (triples t) (Nat.lor (cutsZ pre) (cutsZ t))) = _
+    rw [rec_or, hf, strip_triples, show Nat.lor b.2 (cutsZ pre) = cutsZ (b :: pre) from rfl, ih,
+      ← cutsZ_reverse pre, ← cutsZ_append]
+    simp [singles, List.any_map, Function.comp_def]
+
+theorem loopA_eq (f : Z → Z → List Z → List Z3 → ℕ → Bool) (g : Z → Z → ℕ → List Z → Bool)
+    (hf : ∀ a b pre t base, f a b pre t base = g a b base (pre.reverse ++ t.map Prod.fst)) (ws pre : List Z) :
+    loopA f (triples ws) pre (cutsZ pre) =
+      (pairs ws).any (fun p => g p.1 p.2.1 (cutsZ (pre.reverse ++ p.2.2)) (pre.reverse ++ p.2.2)) := by
+  induction ws generalizing pre with
+  | nil => rfl
+  | cons a t ih =>
+    show Bool.rec (motive := fun _ => Bool) (loopA f (triples t) (a :: pre) (Nat.lor a.2 (cutsZ pre))) true
+      (loopB (f a) (triples t) pre (cutsZ pre)) = _
+    rw [rec_or, loopB_eq (f a) (g a) (hf a), show Nat.lor a.2 (cutsZ pre) = cutsZ (a :: pre) from rfl, ih]
+    simp [pairs, List.any_map, List.any_append, Function.comp_def]
+
+theorem tryR_eq (P M extra : ℕ) (next : ℕ → List Z → Bool) (base : ℕ) (a b : Z) (pre : List Z) (t : List Z3) (w : ℕ) :
+    tryR P M extra next base a b pre t w = tryZ P M extra next base a b (pre.reverse ++ t.map Prod.fst) w := by
+  unfold tryR tryZ
+  simp only [mkR_eq]
+
+theorem dispR_eq (P M F extra : ℕ) (next : ℕ → List Z → Bool) (a b : Z) (base : ℕ) (pre : List Z) (t : List Z3) :
+    dispR P M F extra next a b base pre t = dispB P M F extra next base a b (pre.reverse ++ t.map Prod.fst) := by
+  unfold dispR dispB
+  simp only [st_eq, tryR_eq]
+
+theorem dispH_eq (P M F extra : ℕ) (next : ℕ → List Z → Bool) (a b : Z) (base : ℕ) (pre : List Z) (t : List Z3) :
+    dispH P M F extra next a b base pre t = dispB P M F extra next base a b (pre.reverse ++ t.map Prod.fst) := by
+  unfold dispH
+  cases Nat.ble 2 extra with
+  | false => exact dispR_eq P M F extra next a b base pre t
+  | true => exact mkR_eq pre t _
+
+theorem tryZ_zero (P M : ℕ) (next : ℕ → List Z → Bool) (base : ℕ) (a b : Z) (r : List Z) (w : ℕ) :
+    tryZ P M 0 next base a b r w = (Nat.beq (Nat.lor (sepN P w) base) M && next 0 ((w, sepN P w) :: r)) := by
+  unfold tryZ
+  simp only [st_eq, bor_eq, band_eq, bnot_eq]
+  simp [show Nat.ble 2 0 = false from rfl]
+
+theorem disp0_eq (P M F : ℕ) (next : ℕ → List Z → Bool) (a b : Z) (pre : List Z) (t : List Z3) (base : ℕ) :
+    disp0 P M F (next 0) a b pre t base = dispB P M F 0 next base a b (pre.reverse ++ t.map Prod.fst) := by
+  unfold disp0 dispB try0c try0e try0d
+  simp only [st_eq, rec_or, rec_and, bor_eq, mkR_eq, tryZ_zero]
+
+theorem optimizedZ_succ (P M F G k extra : ℕ) (zs : List Z) :
+    optimizedZ P M F G (k + 1) extra zs =
+      (isGoalZ G M zs || (pairs zs).any (fun p => dispZ P M F extra (optimizedZ P M F G k) p.1 p.2.1 p.2.2)) := by
+  show Bool.rec (motive := fun _ => Bool)
+      (Bool.rec (motive := fun _ => Bool) (sufK zs (genK P M F extra (optimizedZ P M F G k)))
+        (sufK zs (fastK P M F (optimizedZ P M F G k 0))) (Nat.beq extra 0))
+      true (isGoalZ G M zs) = _
+  rw [rec_or]
+  congr 1
+  cases he : Nat.beq extra 0 with
+  | true =>
+    have e0 : extra = 0 := Nat.eq_of_beq_eq_true he
+    subst e0
+    show sufK zs (fastK P M F (optimizedZ P M F G k 0)) = _
+    rw [sufK_eq]
+    have h := loopA_eq (disp0 P M F (optimizedZ P M F G k 0))
+      (fun a b base r => dispB P M F 0 (optimizedZ P M F G k) base a b r)
+      (fun a b pre t base => disp0_eq P M F _ a b pre t base) zs []
+    rw [show cutsZ ([] : List Z) = 0 from rfl] at h
+    show loopA (disp0 P M F (optimizedZ P M F G k 0)) (triples zs) [] 0 = _
+    rw [h]
+    simp [dispZ, st_eq]
+  | false =>
+    show sufK zs (genK P M F extra (optimizedZ P M F G k)) = _
+    rw [sufK_eq]
+    have h := loopA_eq (dispHf P M F extra (optimizedZ P M F G k))
+      (fun a b base r => dispB P M F extra (optimizedZ P M F G k) base a b r)
+      (fun a b pre t base => dispH_eq P M F extra _ a b base pre t) zs []
+    rw [show cutsZ ([] : List Z) = 0 from rfl] at h
+    show loopA (dispHf P M F extra (optimizedZ P M F G k)) (triples zs) [] 0 = _
+    rw [h]
+    simp [dispZ, st_eq]
+
+theorem singles_map {α β : Type} (g : α → β) (l : List α) :
+    singles (l.map g) = (singles l).map (fun p => (g p.1, p.2.map g)) := by
+  induction l with
+  | nil => rfl
+  | cons a t ih => simp [singles, ih, Function.comp_def]
+
+theorem pairs_map {α β : Type} (g : α → β) (l : List α) :
+    pairs (l.map g) = (pairs l).map (fun p => (g p.1, g p.2.1, p.2.2.map g)) := by
+  induction l with
+  | nil => rfl
+  | cons a t ih => simp [pairs, ih, singles_map, Function.comp_def]
+
+theorem sepN_enc (w : W) : sepN (2 ^ 128) w.toNat = (sep w).toNat := by
+  show ((w.toNat >>> 128) ^^^ w.toNat) % 2 ^ 128 = _
+  rw [Nat.xor_mod_two_pow]
+  simp [sep]
+
+theorem cutsZ_enc (ws : List W) : cutsZ (ws.map enc) = (cuts ws).toNat := by
+  induction ws with
+  | nil => rfl
+  | cons w t ih =>
+    show Nat.lor (sep w).toNat (cutsZ (t.map enc)) = _
+    rw [ih]; simp [cuts]
+
+theorem beq_full (x : BitVec 128) : Nat.beq x.toNat (2 ^ 128 - 1) = (x == -1) := by
+  rw [Bool.eq_iff_iff]
+  simp [← BitVec.toNat_inj]
+
+theorem beq_word (x y : W) : Nat.beq x.toNat y.toNat = (x == y) := by
+  rw [Bool.eq_iff_iff]
+  simp [← BitVec.toNat_inj]
+
+theorem isGoalZ_enc (ws : List W) :
+    isGoalZ goal.toNat (~~~goal).toNat (ws.map enc) = (ws == [goal] || ws == [~~~goal]) := by
+  cases ws with
+  | nil => rfl
+  | cons w t =>
+    cases t with
+    | nil =>
+      show bor (Nat.beq w.toNat goal.toNat) (Nat.beq w.toNat (~~~goal).toNat) = _
+      rw [bor_eq, beq_word, beq_word]; simp
+    | cons u t => simp [isGoalZ]
+
+theorem tryZ_enc (extra : ℕ) (nextN : ℕ → List Z → Bool) (next : ℕ → List W → Bool)
+    (hn : ∀ e l, nextN e (l.map enc) = next e l) (a b w : W) (r : List W) :
+    tryZ (2 ^ 128) (2 ^ 128 - 1) extra nextN (cuts r).toNat (enc a) (enc b) (r.map enc) w.toNat =
+      (((sep w ||| cuts r == -1) && next extra (w :: r)) ||
+      ((extra != 0) && (((sep w ||| cuts r ||| sep a == -1) && next (extra - 1) (w :: a :: r)) ||
+                         ((sep w ||| cuts r ||| sep b == -1) && next (extra - 1) (w :: b :: r)))) ||
+      ((extra ≥ 2) && (sep w ||| cuts r ||| sep a ||| sep b == -1) && next (extra - 2) (w :: a :: b :: r))) := by
+  have e1 : ((w.toNat, (sep w).toNat) :: r.map enc) = (w :: r).map enc := rfl
+  have e2 : ((w.toNat, (sep w).toNat) :: enc a :: r.map enc) = (w :: a :: r).map enc := rfl
+  have e3 : ((w.toNat, (sep w).toNat) :: enc b :: r.map enc) = (w :: b :: r).map enc := rfl
+  have e4 : ((w.toNat, (sep w).toNat) :: enc a :: enc b :: r.map enc) = (w :: a :: b :: r).map enc := rfl
+  have o1 : Nat.lor (sep w).toNat (cuts r).toNat = (sep w ||| cuts r).toNat := by simp
+  have o2 : Nat.lor (sep w ||| cuts r).toNat (enc a).2 = (sep w ||| cuts r ||| sep a).toNat := by simp [enc]
+  have o3 : Nat.lor (sep w ||| cuts r).toNat (enc b).2 = (sep w ||| cuts r ||| sep b).toNat := by simp [enc]
+  have o4 : Nat.lor (sep w ||| cuts r ||| sep a).toNat (enc b).2 = (sep w ||| cuts r ||| sep a ||| sep b).toNat := by simp [enc]
+  unfold tryZ
+  simp only [st_eq, bor_eq, band_eq, bnot_eq]
+  rw [sepN_enc, o1, o2, o3, o4, e1, e2, e3, e4, hn, hn, hn, hn, beq_full, beq_full, beq_full, beq_full]
+  have hb : ∀ m : ℕ, Nat.beq (m + 1) 0 = false := fun _ => rfl
+  have hl1 : Nat.ble 2 1 = false := rfl
+  have hl2 : ∀ m : ℕ, Nat.ble 2 (m + 1 + 1) = true := fun m => by simp [Nat.ble_eq]
+  cases extra with
+  | zero => simp
+  | succ m => cases m <;> simp [hb, hl1, hl2, Bool.or_assoc]
+
+theorem dispZ_enc (extra : ℕ) (nextN : ℕ → List Z → Bool) (next : ℕ → List W → Bool)
+    (hn : ∀ e l, nextN e (l.map enc) = next e l) (a b : W) (r : List W) :
+    dispZ (2 ^ 128) (2 ^ 128 - 1) (2 ^ 256 - 1) extra nextN (enc a) (enc b) (r.map enc) = dispatch extra next a b r := by
+  have a1 : Nat.land (enc a).1 (enc b).1 = (a &&& b).toNat := by simp [enc]
+  have a2 : Nat.lor (enc a).1 (enc b).1 = (a ||| b).toNat := by simp [enc]
+  have a3 : Nat.land (enc a).1 (Nat.sub (2 ^ 256 - 1) (enc b).1) = (a &&& ~~~b).toNat := by simp [enc]
+  have a4 : Nat.land (enc b).1 (Nat.sub (2 ^ 256 - 1) (enc a).1) = (b &&& ~~~a).toNat := by simp [enc]
+  unfold dispZ dispB
+  simp only [st_eq, bor_eq]
+  rw [cutsZ_enc, a1, a2, a3, a4, tryZ_enc extra nextN next hn, tryZ_enc extra nextN next hn,
+    tryZ_enc extra nextN next hn, tryZ_enc extra nextN next hn]
+  simp [dispatch, ops, Bool.or_assoc, BitVec.or_comm]
+
+theorem optimizedZ_enc (k : ℕ) : ∀ (extra : ℕ) (ws : List W),
+    optimizedZ (2 ^ 128) (2 ^ 128 - 1) (2 ^ 256 - 1) goal.toNat k extra (ws.map enc) = optimized k extra ws := by
+  have gm : (2 ^ 128 - 1 : ℕ) = (~~~goal).toNat := by decide +kernel
+  induction k with
+  | zero =>
+    intro extra ws
+    show isGoalZ goal.toNat (2 ^ 128 - 1) (ws.map enc) = _
+    rw [gm, isGoalZ_enc]; simp [optimized]
+  | succ k ih =>
+    intro extra ws
+    rw [optimizedZ_succ, gm, isGoalZ_enc, pairs_map, List.any_map, ← gm]
+    simp only [optimized]
+    congr 1
+    apply congrArg (fun f => List.any (pairs ws) f)
+    funext p
+    obtain ⟨a, b, r⟩ := p
+    simpa using dispZ_enc extra _ _ ih a b r
+
+theorem zipK_eq (P : ℕ) (ws : List ℕ) (k : List Z → Bool) :
+    zipK P ws k = k (ws.map fun w => (w, sepN P w)) := by
+  induction ws generalizing k with
+  | nil => rfl
+  | cons w t ih =>
+    show st w (fun w' => st (sepN P w') fun s => zipK P t (fun r => k ((w', s) :: r))) = _
+    rw [st_eq, st_eq, ih]; rfl
+
+theorem searchZ_enc (n : ℕ) (inputs : List W) : searchZ n (inputs.map BitVec.toNat) = search n inputs := by
+  have gm : (Nat.mul (Nat.sub (Nat.pow 2 128) 1) (Nat.pow 2 128)) = goal.toNat := by decide +kernel
+  have hz : ((inputs.map BitVec.toNat).map fun w => (w, sepN (2 ^ 128) w)) = inputs.map enc := by
+    rw [List.map_map]; apply List.map_congr_left; intro w _
+    show (w.toNat, sepN (2 ^ 128) w.toNat) = enc w
+    rw [sepN_enc]; rfl
+  unfold searchZ search
+  simp only [st_eq]
+  rw [zipK_eq, gm]
+  show ((List.map (fun w => (w, sepN (2 ^ 128) w)) (List.map BitVec.toNat inputs)).sublists.any _) = _
+  rw [hz, List.sublists_map, List.any_map]
+  apply congrArg (fun f => List.any inputs.sublists f)
+  funext s
+  simp only [Function.comp, forceL_eq, List.length_map, cutsZ_enc]
+  rw [show Nat.sub (Nat.pow 2 128) 1 = 2 ^ 128 - 1 from rfl, show Nat.sub (Nat.pow 2 256) 1 = 2 ^ 256 - 1 from rfl,
+    show Nat.pow 2 128 = 2 ^ 128 from rfl, beq_full, optimizedZ_enc, Bool.and_assoc]
+
+theorem search_of_fast (n : ℕ) (inputs : List W) (h : searchZ n (inputs.map BitVec.toNat) = false) :
+    search n inputs = false := by
+  rw [← searchZ_enc]; exact h
+
+def cP : ℕ := Nat.pow 2 128
+def cM : ℕ := Nat.sub cP 1
+def cF : ℕ := Nat.sub (Nat.pow 2 256) 1
+def cG : ℕ := Nat.mul cM cP
+
+def eqL (x y : List Z) : Bool :=
+  List.rec (motive := fun _ => List Z → Bool)
+    (fun y => List.rec (motive := fun _ => Bool) true (fun _ _ _ => false) y)
+    (fun a _ ih y => List.rec (motive := fun _ => Bool) false
+      (fun b t _ => band (Nat.beq a.1 b.1) (band (Nat.beq a.2 b.2) (ih t))) y) x y
+def lookup (e : ℕ) (zs : List Z) (memo : List (ℕ × List Z)) : Bool :=
+  List.rec (motive := fun _ => Bool) false (fun m _ ih => bor (band (Nat.beq m.1 e) (eqL m.2 zs)) ih) memo
+def optimizedM (P M F G : ℕ) (memo : List (ℕ × List Z)) (cut k : ℕ) : ℕ → List Z → Bool :=
+  Nat.rec (motive := fun _ => ℕ → List Z → Bool) (fun _ zs => isGoalZ G M zs)
+    (fun j ih extra zs => Bool.rec (motive := fun _ => Bool)
+      (Bool.rec (motive := fun _ => Bool)
+        (Bool.rec (motive := fun _ => Bool) (sufK zs (genK P M F extra ih)) (sufK zs (fastK P M F (ih 0)))
+          (Nat.beq extra 0))
+        true (isGoalZ G M zs))
+      false (band (Nat.beq j cut) (lookup extra zs memo))) k
+def zipMemo (P : ℕ) (mw : List (ℕ × List ℕ)) : (List (ℕ × List Z) → Bool) → Bool :=
+  List.rec (motive := fun _ => (List (ℕ × List Z) → Bool) → Bool) (fun k => k [])
+    (fun m _ ih k => st m.1 fun e => zipK P m.2 fun zs => ih (fun r => k ((e, zs) :: r))) mw
+def anyRec (f : ℕ × List Z → Bool) (l : List (ℕ × List Z)) : Bool :=
+  List.rec (motive := fun _ => Bool) false (fun m _ ih => bor (f m) ih) l
+def runG (mw : List (ℕ × List ℕ)) (cut k : ℕ) (group : List (ℕ × List ℕ)) : Bool :=
+  st cP fun P => st cM fun M => st cF fun F => st cG fun G =>
+    zipMemo P mw fun memo => zipMemo P group fun grp =>
+      anyRec (fun m => optimizedM P M F G memo cut k m.1 m.2) grp
+def runS (mw : List (ℕ × List ℕ)) (cut n : ℕ) (inputs : List ℕ) : Bool :=
+  st cP fun P => st cM fun M => st cF fun F => st cG fun G =>
+    zipMemo P mw fun memo => zipK P inputs fun zs => zs.sublists.any fun s0 => forceL s0 fun s =>
+      decide (s.length ≤ n + 1) && (Nat.beq (cutsZ s) M && st (n + 1 - s.length) fun e => optimizedM P M F G memo cut n e s)
+def zl (ws : List ℕ) : List Z := ws.map fun w => (w, sepN cP w)
+def Dead (k e : ℕ) (ws : List ℕ) : Prop := optimizedZ cP cM cF cG k e (zl ws) = false
+
+theorem eqL_eq : ∀ (x y : List Z), eqL x y = true → x = y := by
+  intro x
+  induction x with
+  | nil =>
+    intro y h
+    cases y with
+    | nil => rfl
+    | cons b t => exact absurd (show false = true from h) (by decide)
+  | cons a s ih =>
+    intro y h
+    cases y with
+    | nil => exact absurd (show false = true from h) (by decide)
+    | cons b t =>
+      have h' : band (Nat.beq a.1 b.1) (band (Nat.beq a.2 b.2) (eqL s t)) = true := h
+      rw [band_eq, band_eq] at h'
+      simp only [Bool.and_eq_true] at h'
+      obtain ⟨h1, h2, h3⟩ := h'
+      rw [ih t h3, Prod.ext (Nat.eq_of_beq_eq_true h1) (Nat.eq_of_beq_eq_true h2)]
+
+theorem lookup_mem (e : ℕ) (zs : List Z) : ∀ memo : List (ℕ × List Z), lookup e zs memo = true → (e, zs) ∈ memo := by
+  intro memo
+  induction memo with
+  | nil => intro h; exact absurd (show false = true from h) (by decide)
+  | cons m t ih =>
+    intro h
+    have h' : bor (band (Nat.beq m.1 e) (eqL m.2 zs)) (lookup e zs t) = true := h
+    rw [bor_eq, band_eq] at h'
+    simp only [Bool.or_eq_true, Bool.and_eq_true] at h'
+    rcases h' with ⟨h1, h2⟩ | h3
+    · have hme : m = (e, zs) := Prod.ext (Nat.eq_of_beq_eq_true h1) (eqL_eq _ _ h2)
+      rw [hme]; exact List.mem_cons_self
+    · exact List.mem_cons_of_mem _ (ih h3)
+
+theorem optimizedM_eq (P M F G : ℕ) (memo : List (ℕ × List Z)) (cut : ℕ)
+    (hm : ∀ m ∈ memo, optimizedZ P M F G (cut + 1) m.1 m.2 = false) :
+    ∀ (k e : ℕ) (zs : List Z), optimizedM P M F G memo cut k e zs = optimizedZ P M F G k e zs := by
+  intro k
+  induction k with
+  | zero => intro e zs; rfl
+  | succ j ih =>
+    intro e zs
+    have hfun : optimizedM P M F G memo cut j = optimizedZ P M F G j := funext fun e => funext fun zs => ih e zs
+    show Bool.rec (motive := fun _ => Bool)
+        (Bool.rec (motive := fun _ => Bool)
+          (Bool.rec (motive := fun _ => Bool) (sufK zs (genK P M F e (optimizedM P M F G memo cut j)))
+            (sufK zs (fastK P M F (optimizedM P M F G memo cut j 0))) (Nat.beq e 0))
+          true (isGoalZ G M zs))
+        false (band (Nat.beq j cut) (lookup e zs memo)) = optimizedZ P M F G (j + 1) e zs
+    rw [hfun]
+    cases hc : band (Nat.beq j cut) (lookup e zs memo) with
+    | false => rfl
+    | true =>
+      rw [band_eq] at hc
+      simp only [Bool.and_eq_true] at hc
+      have hj := Nat.eq_of_beq_eq_true hc.1
+      have hd := hm _ (lookup_mem e zs memo hc.2)
+      subst hj
+      exact hd.symm
+
+theorem zipMemo_eq (P : ℕ) (mw : List (ℕ × List ℕ)) (k : List (ℕ × List Z) → Bool) :
+    zipMemo P mw k = k (mw.map fun m => (m.1, m.2.map fun w => (w, sepN P w))) := by
+  induction mw generalizing k with
+  | nil => rfl
+  | cons m t ih =>
+    show st m.1 (fun e => zipK P m.2 fun zs => zipMemo P t (fun r => k ((e, zs) :: r))) = _
+    rw [st_eq, zipK_eq, ih]; rfl
+
+theorem anyRec_false (f : ℕ × List Z → Bool) : ∀ l : List (ℕ × List Z), anyRec f l = false → ∀ m ∈ l, f m = false := by
+  intro l
+  induction l with
+  | nil => intro _ m hm; cases hm
+  | cons a t ih =>
+    intro h m hm
+    have h' : bor (f a) (anyRec f t) = false := h
+    rw [bor_eq] at h'
+    simp only [Bool.or_eq_false_iff] at h'
+    rcases List.mem_cons.mp hm with rfl | ht
+    · exact h'.1
+    · exact ih h'.2 m ht
+
+theorem memo_dead (mw : List (ℕ × List ℕ)) (k : ℕ) (hm : ∀ m ∈ mw, Dead k m.1 m.2) :
+    ∀ x ∈ (mw.map fun m => (m.1, m.2.map fun w => (w, sepN cP w))), optimizedZ cP cM cF cG k x.1 x.2 = false := by
+  intro x hx
+  obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
+  exact hm y hy
+
+theorem dead_group (mw : List (ℕ × List ℕ)) (cut k : ℕ) (group : List (ℕ × List ℕ))
+    (hm : ∀ m ∈ mw, Dead (cut + 1) m.1 m.2) (h : runG mw cut k group = false) : ∀ m ∈ group, Dead k m.1 m.2 := by
+  unfold runG at h
+  simp only [st_eq, zipMemo_eq] at h
+  intro m hmem
+  have hd := anyRec_false _ _ h (m.1, m.2.map fun w => (w, sepN cP w)) (List.mem_map.mpr ⟨m, hmem, rfl⟩)
+  rw [optimizedM_eq _ _ _ _ _ _ (memo_dead mw (cut + 1) hm)] at hd
+  exact hd
+
+theorem searchZ_c (n : ℕ) (inputs : List ℕ) : searchZ n inputs = ((zl inputs).sublists.any fun s =>
+    decide (s.length ≤ n + 1) && (Nat.beq (cutsZ s) cM && optimizedZ cP cM cF cG n (n + 1 - s.length) s)) := by
+  unfold searchZ
+  simp only [st_eq, zipK_eq, forceL_eq]
+  rfl
+
+theorem search_of_run (mw : List (ℕ × List ℕ)) (cut n : ℕ) (inputs : List ℕ)
+    (hm : ∀ m ∈ mw, Dead (cut + 1) m.1 m.2) (h : runS mw cut n inputs = false) : searchZ n inputs = false := by
+  rw [searchZ_c]
+  unfold runS at h
+  simp only [st_eq, zipMemo_eq, zipK_eq, forceL_eq, optimizedM_eq _ _ _ _ _ _ (memo_dead mw (cut + 1) hm)] at h
+  exact h
+
+theorem all_nil {p : ℕ × List ℕ → Prop} : ∀ m ∈ ([] : List (ℕ × List ℕ)), p m := by
+  intro m hm; cases hm
+
+theorem all_append {p : ℕ × List ℕ → Prop} {l1 l2 : List (ℕ × List ℕ)} (h1 : ∀ m ∈ l1, p m) (h2 : ∀ m ∈ l2, p m) :
+    ∀ m ∈ l1 ++ l2, p m := by
+  intro m hm
+  rcases List.mem_append.mp hm with h | h
+  · exact h1 m h
+  · exact h2 m h
+
 def tbl : ℕ := Nat.lor (Nat.shiftLeft 0xffffffeeffffeeee 64) 0xfff0ff00e0e00000
 
 def target (x : Fin 7 → Bool) : Bool :=
@@ -528,10 +1073,42 @@ def rows : List W := [(0xab6db45025228525#64 ++ 0x29499998ccccc6c6#64 ++ 0xab6db
 
 def witness : Circuit := ⟨[⟨.or, [0, 1]⟩, ⟨.or, [7, 4]⟩, ⟨.and, [8, 6]⟩, ⟨.or, [7, 5]⟩, ⟨.and, [10, 4]⟩, ⟨.and, [11, 2]⟩, ⟨.or, [12, 9]⟩, ⟨.and, [5, 3]⟩, ⟨.or, [14, 13]⟩], 15⟩
 
+def x0 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0xab6db45025228525) 64) 0x29499998ccccc6c6) 64) 0xab6db65027328527) 64) 0x39cd9998ccccc7c7
+def x1 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0xcdb6d86031830631) 64) 0x8c61e1e0f0f0f0f0) 64) 0xcdb6d86039c30639) 64) 0xce71e1e0f0f0f8f8
+def x2 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0xfc7fe833e0c183e) 64) 0xf820156ff00adad) 64) 0xfc7fe833e0c183e) 64) 0xf8201ffff00ffff
+def x3 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0xf1ff1c02800fe03f) 64) 0xf0035400aaaaff00) 64) 0xf1ff1d03c00fe03f) 64) 0xf003fe00ffffff00
+def x4 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0xf0000078000bd780) 64) 0x3fead00005b5b) 64) 0xfe07fefc000fffc0) 64) 0x3ffff0000ffff
+def x5 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0xe0000fd7ff00000) 64) 0xabfb55550000) 64) 0xfff81dfffff00000) 64) 0x3ffffffff0000
+def x6 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0x87ca54284a) 64) 0x5294000000000000) 64) 0xffffe0ffffffffff) 64) 0xfffc000000000000
+def x7 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0xeffffc7035a38735) 64) 0xad69f9f8fcfcf6f6) 64) 0xeffffe703ff3873f) 64) 0xfffdf9f8fcfcffff
+def x8 : ℕ := Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (Nat.lor (Nat.shiftLeft (0xfc7fe87fe5c387e) 64) 0x5f960156ff00adad) 64) 0xfffffeffffffffff) 64) 0xfffe01ffff00ffff
+
+def rowsN : List ℕ := [x0, x1, x2, x3, x4, x5, x6]
+
+theorem rows_nat : rows.map BitVec.toNat = rowsN := by
+  decide +kernel
+
+def g1 : List (ℕ × List ℕ) := [(2, [x7, x2, x3, x4, x5, x6]), (1, [x8, x6, x0, x1, x3, x4, x5])]
+
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
-theorem reject : search 8 rows = false := by
-  decide +kernel
+theorem d1 : ∀ m ∈ g1, Dead 7 m.1 m.2 :=
+  dead_group [] 0 7 g1 all_nil (by decide +kernel)
+
+def g2 : List (ℕ × List ℕ) := [(2, [x0, x1, x2, x3, x4, x5, x6])]
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+theorem d2 : ∀ m ∈ g2, Dead 8 m.1 m.2 :=
+  dead_group g1 6 8 g2 d1 (by decide +kernel)
+
+set_option maxRecDepth 1000000 in
+set_option maxHeartbeats 0 in
+theorem rejectN : searchZ 8 rowsN = false :=
+  search_of_run g2 7 8 rowsN d2 (by decide +kernel)
+
+theorem reject : search 8 rows = false :=
+  search_of_fast 8 rows (by rw [rows_nat]; exact rejectN)
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
