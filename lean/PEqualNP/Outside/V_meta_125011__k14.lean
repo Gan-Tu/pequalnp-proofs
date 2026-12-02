@@ -6,7 +6,8 @@ import Mathlib.Data.List.GetD
 import PEqualNP.Defs
 import PEqualNP.Defs.NotBracket
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Restriction
+namespace PEqualNP.Outside.V_meta_125011__k14_aux
+namespace Restriction
 open Classical
 open PEqualNP.CircuitLowerBounds
 
@@ -540,9 +541,9 @@ theorem contract_output (roots ws : List (Col T)) (C : Circuit) (goal : Col T)
   change mass ws (support ws.length C)+pay C.gates ws≤binaryCount C at bounds
   exact ⟨D,lg,ordered,by omega,by simpa using notB,cc⟩
 
-end PEqualNP.Outside.V_meta_125011__k14_aux.Restriction
+end Restriction
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Upper
+namespace Upper
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity PEqualNP.Represents
 def target (i j : Fin 6) := (14708399466:Nat).testBit (6*i.val+j.val)
 def witness : Circuit := ⟨[⟨.or,[3, 4]⟩,⟨.or,[6, 8]⟩,⟨.or,[6, 11]⟩,⟨.or,[13, 1]⟩,⟨.and,[12, 14]⟩,⟨.or,[10, 15]⟩,⟨.or,[9, 16]⟩,⟨.or,[17, 2]⟩,⟨.or,[0, 18]⟩,⟨.or,[7, 20]⟩,⟨.or,[15, 20]⟩,⟨.and,[19, 21]⟩,⟨.not,[23]⟩,⟨.and,[22, 24]⟩],25⟩
@@ -551,10 +552,10 @@ theorem reads : NestedCover.ReadsBack 12 witness := by decide +kernel
 theorem inversions : PEqualNP.NotBracket.notCount witness=1 := by decide +kernel
 theorem gates : witness.size=14 := by decide +kernel
 theorem allCells : Represents target witness := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Upper
+end Upper
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Duplicate
-open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity PEqualNP.Represents PEqualNP.Outside.V_meta_125011__k14_aux.Restriction
+namespace Duplicate
+open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity PEqualNP.Represents Restriction
 abbrev Cell := Fin 5 × Fin 6
 def goal (p : Cell) := (229662058:Nat).testBit (6*p.1.val+p.2.val)
 def sourceRow (s : Fin 3) (i : Fin 5) : Fin 6 :=
@@ -571,7 +572,7 @@ def AtLeast (s : Fin 3) (k : Nat) := ∀D : Circuit,FanInTwo D → NestedCover.R
     PEqualNP.NotBracket.notCount D≤1 → Computes (basis s) goal D → k≤D.size
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem agreement : ∀ s p,PEqualNP.Outside.V_meta_125011__k14_aux.Upper.target (sourceRow s p.1) p.2=goal p := by decide +kernel
+theorem agreement : ∀ s p,Upper.target (sourceRow s p.1) p.2=goal p := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem actual : ∀ s p (i : Fin 12),hidden s i.val=false →
@@ -599,7 +600,7 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem wireGone : ∀s : Fin 3,s≠2 → ∀p : Cell,readCol (physical s) (dropped s) p=false := by decide +kernel
 theorem reduce (s : Fin 3) (C : Circuit) (fan : FanInTwo C) (few : PEqualNP.NotBracket.notCount C≤1)
-    (rep : Represents PEqualNP.Outside.V_meta_125011__k14_aux.Upper.target C) (unused : ∀i : Fin 12,i.val∈support 12 C → hidden s i.val=false)
+    (rep : Represents Upper.target C) (unused : ∀i : Fin 12,i.val∈support 12 C → hidden s i.val=false)
     (paid : s=2 ∨ dropped s∈support 12 C) :
     ∃D : Circuit,FanInTwo D ∧ NestedCover.ReadsBack (basis s).length D ∧ PEqualNP.NotBracket.notCount D≤1 ∧
       Computes (basis s) goal D ∧ D.size+(if s=2 then 0 else 1)≤C.size := by
@@ -628,7 +629,7 @@ theorem reduce (s : Fin 3) (C : Circuit) (fan : FanInTwo C) (few : PEqualNP.NotB
     have h : 0<mass (physical s) (support 12 C) := Finset.card_pos.mpr ⟨_,mem⟩
     rw [if_neg last];omega
 theorem fromTwoBounds (k : Nat) (ordinary : AtLeast 0 k) (noWire : AtLeast 2 (k+1))
-    (C : Circuit) (fan : FanInTwo C) (few : PEqualNP.NotBracket.notCount C≤1) (rep : Represents PEqualNP.Outside.V_meta_125011__k14_aux.Upper.target C) :
+    (C : Circuit) (fan : FanInTwo C) (few : PEqualNP.NotBracket.notCount C≤1) (rep : Represents Upper.target C) :
     k+1≤C.size := by
   by_cases first : 3∈support 12 C
   · obtain ⟨D,df,rd,dn,dp,sm⟩:=reduce 0 C fan few rep (fun _ _=>rfl) (Or.inr first)
@@ -651,9 +652,9 @@ theorem fromTwoBounds (k : Nat) (ordinary : AtLeast 0 k) (noWire : AtLeast 2 (k+
   have h:=noWire D df rd dn dp
   change D.size+0≤C.size at sm
   omega
-end PEqualNP.Outside.V_meta_125011__k14_aux.Duplicate
+end Duplicate
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Duplicate
+namespace Duplicate
 theorem exactFromTwo (ordinary : AtLeast 0 13) (sparse : AtLeast 2 14) :
     ((∃ C : PEqualNP.CircuitLowerBounds.Circuit,
   PEqualNP.MetaComplexity.FanInTwo C ∧
@@ -670,9 +671,9 @@ theorem exactFromTwo (ordinary : AtLeast 0 13) (sparse : AtLeast 2 14) :
   refine ⟨⟨Upper.witness,Upper.legal,Upper.reads,by rw [Upper.inversions],Upper.gates.le,Upper.allCells⟩,?_⟩
   intro C fan _ few rep
   exact fromTwoBounds 13 ordinary sparse C fan few rep
-end PEqualNP.Outside.V_meta_125011__k14_aux.Duplicate
+end Duplicate
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
+namespace Lanes
 
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 
@@ -4586,9 +4587,9 @@ lemma sumC_props {M : ℕ} {pairs : List (ℕ × ℕ)} {lanes : List (ℕ × ℕ
 
 end Soundness
 
-end PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
+end Lanes
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
+namespace Lanes
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 structure Domain where
   width : Nat
@@ -4802,9 +4803,9 @@ theorem prove_submat (d : Domain) {M target ngoal m60 guard binit K nu : ℕ} {l
   change !noptF M target ngoal m60 guard K nu 0 (binit - sumC l) l = true at h2
   rw [h1] at h2; exact Bool.noConfusion h2
 
-end PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
+end Lanes
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
+namespace Lanes
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 def step (w : List Bool) (g : Gate) : List Bool :=
   w ++ [g.op.eval (g.inputs.map fun i => w.getD i false)]
@@ -5064,93 +5065,93 @@ theorem excludedCircuit (d : Domain) (K n : Nat) (X : List (List Bool))
   have program:=build_mono_u (build_mono (to_buildM d C.gates legal proper.1 proper.2.1 n X _ sizes width supply C.output correct) cost) invs
   apply none
   simpa only [proper.2.2] using program
-end PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
+end Lanes
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
+namespace LaneObligation2000
+open Lanes
 def basis : Domain := ⟨30,372045878,[34636833, 69273666, 138547332, 277094664, 554189328, 31, 992, 31744, 1015808, 32505856, 1040187392]⟩
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000
+end LaneObligation2000
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.OrdinaryQuotient
-open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Duplicate
+namespace LaneObligation2000.OrdinaryQuotient
+open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity Lanes Duplicate
 def cells : List Cell := [(0,0),(1,0),(2,0),(3,0),(4,0),(0,1),(1,1),(2,1),(3,1),(4,1),(0,2),(1,2),(2,2),(3,2),(4,2),(0,3),(1,3),(2,3),(3,3),(4,3),(0,4),(1,4),(2,4),(3,4),(4,4),(0,5),(1,5),(2,5),(3,5),(4,5)]
-def samples := cells.map (fun p=>PEqualNP.Outside.V_meta_125011__k14_aux.Restriction.atRow (PEqualNP.Outside.V_meta_125011__k14_aux.Duplicate.basis 0) p)
+def samples := cells.map (fun p=>Restriction.atRow (Duplicate.basis 0) p)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem sizeOK : ∀v∈samples,v.length=11 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem widthOK : samples.length=PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis.width := by decide +kernel
+theorem widthOK : samples.length=LaneObligation2000.basis.width := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem properTarget : PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis.target≠0 ∧ PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis.target≠domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis ∧
-    PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis.target &&& domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis=PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis.target := by decide +kernel
+theorem properTarget : LaneObligation2000.basis.target≠0 ∧ LaneObligation2000.basis.target≠domainMask LaneObligation2000.basis ∧
+    LaneObligation2000.basis.target &&& domainMask LaneObligation2000.basis=LaneObligation2000.basis.target := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem labels : enc (cells.map goal)=PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis.target := by decide +kernel
+theorem labels : enc (cells.map goal)=LaneObligation2000.basis.target := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem available : ∀k : Fin 11,inAvailM (domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis) (avM PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis (domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis)) (beh samples k.val) := by
+theorem available : ∀k : Fin 11,inAvailM (domainMask LaneObligation2000.basis) (avM LaneObligation2000.basis (domainMask LaneObligation2000.basis)) (beh samples k.val) := by
   unfold inAvailM
   decide +kernel
-theorem allInputs (j : Nat) : inAvailM (domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis) (avM PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis (domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis)) (beh samples j) := by
+theorem allInputs (j : Nat) : inAvailM (domainMask LaneObligation2000.basis) (avM LaneObligation2000.basis (domainMask LaneObligation2000.basis)) (beh samples j) := by
   by_cases h:j<11
   · exact available ⟨j,h⟩
   · exact Or.inl (beh_beyond sizeOK (by omega))
-theorem applies (verified : SubRefute PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis (domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis) 12 1) : AtLeast 0 13 := by
+theorem applies (verified : SubRefute LaneObligation2000.basis (domainMask LaneObligation2000.basis) 12 1) : AtLeast 0 13 := by
   intro D fan _ few computes
-  have found : beh (stepAll D.gates samples) D.output=PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis.target := by
+  have found : beh (stepAll D.gates samples) D.output=LaneObligation2000.basis.target := by
     rw [←labels,beh,stepAll_eq]
     congr 1
     unfold samples
     rw [List.map_map,List.map_map]
     exact List.map_congr_left (fun j _=>computes j)
-  exact excludedCircuit PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis 12 11 samples properTarget sizeOK widthOK allInputs verified D fan few found
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.OrdinaryQuotient
+  exact excludedCircuit LaneObligation2000.basis 12 11 samples properTarget sizeOK widthOK allInputs verified D fan few found
+end LaneObligation2000.OrdinaryQuotient
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
+namespace LaneObligation1401
+open Lanes
 def basis : Domain := ⟨30,239727708,[69273666, 138547332, 277094664, 554189328, 31, 992, 31744, 1015808, 32505856, 1040187392]⟩
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401
+end LaneObligation1401
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.SparseQuotient
-open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Duplicate
+namespace LaneObligation1401.SparseQuotient
+open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity Lanes Duplicate
 def cells : List Cell := [(3,0),(0,0),(1,0),(2,0),(4,0),(3,1),(0,1),(1,1),(2,1),(4,1),(3,2),(0,2),(1,2),(2,2),(4,2),(3,3),(0,3),(1,3),(2,3),(4,3),(3,4),(0,4),(1,4),(2,4),(4,4),(3,5),(0,5),(1,5),(2,5),(4,5)]
-def samples := cells.map (fun p=>PEqualNP.Outside.V_meta_125011__k14_aux.Restriction.atRow (PEqualNP.Outside.V_meta_125011__k14_aux.Duplicate.basis 2) p)
+def samples := cells.map (fun p=>Restriction.atRow (Duplicate.basis 2) p)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem sizeOK : ∀v∈samples,v.length=10 := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem widthOK : samples.length=PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis.width := by decide +kernel
+theorem widthOK : samples.length=LaneObligation1401.basis.width := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem properTarget : PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis.target≠0 ∧ PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis.target≠domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis ∧
-    PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis.target &&& domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis=PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis.target := by decide +kernel
+theorem properTarget : LaneObligation1401.basis.target≠0 ∧ LaneObligation1401.basis.target≠domainMask LaneObligation1401.basis ∧
+    LaneObligation1401.basis.target &&& domainMask LaneObligation1401.basis=LaneObligation1401.basis.target := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem labels : enc (cells.map goal)=PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis.target := by decide +kernel
+theorem labels : enc (cells.map goal)=LaneObligation1401.basis.target := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem available : ∀k : Fin 10,inAvailM (domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis) (avM PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis (domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis)) (beh samples k.val) := by
+theorem available : ∀k : Fin 10,inAvailM (domainMask LaneObligation1401.basis) (avM LaneObligation1401.basis (domainMask LaneObligation1401.basis)) (beh samples k.val) := by
   unfold inAvailM
   decide +kernel
-theorem allInputs (j : Nat) : inAvailM (domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis) (avM PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis (domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis)) (beh samples j) := by
+theorem allInputs (j : Nat) : inAvailM (domainMask LaneObligation1401.basis) (avM LaneObligation1401.basis (domainMask LaneObligation1401.basis)) (beh samples j) := by
   by_cases h:j<10
   · exact available ⟨j,h⟩
   · exact Or.inl (beh_beyond sizeOK (by omega))
-theorem applies (verified : SubRefute PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis (domainMask PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis) 13 1) : AtLeast 2 14 := by
+theorem applies (verified : SubRefute LaneObligation1401.basis (domainMask LaneObligation1401.basis) 13 1) : AtLeast 2 14 := by
   intro D fan _ few computes
-  have found : beh (stepAll D.gates samples) D.output=PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis.target := by
+  have found : beh (stepAll D.gates samples) D.output=LaneObligation1401.basis.target := by
     rw [←labels,beh,stepAll_eq]
     congr 1
     unfold samples
     rw [List.map_map,List.map_map]
     exact List.map_congr_left (fun j _=>computes j)
-  exact excludedCircuit PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis 13 10 samples properTarget sizeOK widthOK allInputs verified D fan few found
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.SparseQuotient
+  exact excludedCircuit LaneObligation1401.basis 13 10 samples properTarget sizeOK widthOK allInputs verified D fan few found
+end LaneObligation1401.SparseQuotient
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
+namespace Lanes
 def RootProof (M target ngoal flags guard K nu : Nat) (s : St) : Prop :=
   (∀zs : List Nat,zs.length≤K → ¬liveTrace (bopM M) (uopM M) target nu zs (s.ws.map W.tt).toFinset) ∨
   (!noptF M target ngoal flags guard K nu s.ls s.pz s.ws)=true
@@ -5317,21 +5318,21 @@ theorem impossibleOnFace (d : Domain) (M target cut K nu charge : Nat) (st : St)
   apply low
   rw [same]
   exact build_mono_u (build_mono run (by omega : n≤K-charge)) unary
-end PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
+end Lanes
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
+namespace LaneObligation4041
+open Lanes
 def basis : Domain := ⟨30,372045878,[34636833, 69273666, 138547332, 277094664, 554189328, 31, 992, 31744, 1015808, 32505856, 1040187392]⟩
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+end LaneObligation4041
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
+namespace LaneObligation4005
+open Lanes
 def basis : Domain := ⟨30,372045878,[34636833, 69273666, 138547332, 277094664, 554189328, 31, 992, 31744, 1015808, 32505856]⟩
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4005
+end LaneObligation4005
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.TwoFaces
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
-abbrev base := PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.basis
+namespace LaneObligation2000.TwoFaces
+open Lanes
+abbrev base := LaneObligation2000.basis
 def cell : Nat := 1073741823
 def goal : Nat := 372045878
 def opposite : Nat := 701695945
@@ -5346,20 +5347,20 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem count : liveRoots.length=42 := by decide +kernel
 def canUse41 (s : St) : Prop :=
-    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 33554431 (avM PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.basis 33554431) (w &&& 33554431)) ∧
+    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 33554431 (avM LaneObligation4041.basis 33554431) (w &&& 33554431)) ∧
     1≤((s.ws.map W.tt).toFinset.filter (fun w=>isFlatOn 33554431 w=true)).card
-theorem from41 (s : St) (fits : canUse41 s) (h : SubRefute PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.basis 33554431 11 1) :
+theorem from41 (s : St) (fits : canUse41 s) (h : SubRefute LaneObligation4041.basis 33554431 11 1) :
     RootProof cell goal opposite flags 0 12 1 s := by
   left
-  exact impossibleOnFace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.basis cell goal 33554431 12 1 1 s (by decide +kernel)
+  exact impossibleOnFace LaneObligation4041.basis cell goal 33554431 12 1 1 s (by decide +kernel)
     (by decide +kernel) (by decide +kernel) fits.1 fits.2 h
 def canUse5 (s : St) : Prop :=
-    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 1041235967 (avM PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4005.basis 1041235967) (w &&& 1041235967)) ∧
+    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 1041235967 (avM LaneObligation4005.basis 1041235967) (w &&& 1041235967)) ∧
     1≤((s.ws.map W.tt).toFinset.filter (fun w=>isFlatOn 1041235967 w=true)).card
-theorem from5 (s : St) (fits : canUse5 s) (h : SubRefute PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4005.basis 1041235967 11 1) :
+theorem from5 (s : St) (fits : canUse5 s) (h : SubRefute LaneObligation4005.basis 1041235967 11 1) :
     RootProof cell goal opposite flags 0 12 1 s := by
   left
-  exact impossibleOnFace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4005.basis cell goal 1041235967 12 1 1 s (by decide +kernel)
+  exact impossibleOnFace LaneObligation4005.basis cell goal 1041235967 12 1 1 s (by decide +kernel)
     (by decide +kernel) (by decide +kernel) fits.1 fits.2 h
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
@@ -5367,8 +5368,8 @@ theorem cover : ∀j : Fin 42,canUse41 (state j) ∨ canUse5 (state j) := by
   unfold canUse41 canUse5 inAvailM
   decide +kernel
 theorem fromFaces
-    (h41 : SubRefute PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.basis 33554431 11 1)
-    (h5 : SubRefute PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4005.basis 1041235967 11 1)
+    (h41 : SubRefute LaneObligation4041.basis 33554431 11 1)
+    (h5 : SubRefute LaneObligation4005.basis 1041235967 11 1)
     : SubRefute base cell 12 1 := by
   apply proveFromStocks base correct (by simp)
   change ∀s∈liveRoots,RootProof cell goal opposite flags 0 12 1 s
@@ -5380,9 +5381,87 @@ theorem fromFaces
   rcases cover j with leftCase|rightCase
   · exact from41 _ leftCase h41
   · exact from5 _ rightCase h5
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000.TwoFaces
+end LaneObligation2000.TwoFaces
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace LaneObligation414135
+open Lanes
+def basis : Domain := ⟨30,372045878,[1082401, 2164802, 4329604, 8659208, 17318416, 31, 992, 31744, 1015808, 32505856]⟩
+end LaneObligation414135
+
+namespace LaneObligation414132
+open Lanes
+def basis : Domain := ⟨30,372045878,[1082401, 2164802, 8659208, 17318416, 31, 992, 31744, 1015808, 32505856]⟩
+end LaneObligation414132
+
+namespace LaneObligation414102
+open Lanes
+def basis : Domain := ⟨30,372045878,[1082401, 2164802, 8659208, 17318416, 31, 992, 31744, 1015808]⟩
+end LaneObligation414102
+
+namespace LaneObligation4041.Faces
+open Lanes
+abbrev base := LaneObligation4041.basis
+def cell : Nat := 33554431
+def goal : Nat := 2947126
+def opposite : Nat := 30607305
+def flags : Nat := 2^156-1
+def inputs := mkInpw base cell goal []
+def liveRoots : List St := (inputs.sublists.filter (okRoot flags 0 0 11)).map (fun l=>⟨0,0-sumC l,l⟩)
+def state (j : Fin 36) : St := liveRoots.getD j.val ⟨0,0,[]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem correct : checkNode base cell goal opposite flags 0 0 11 [] inputs=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem count : liveRoots.length=36 := by decide +kernel
+def fits35 (s : St) : Prop :=
+    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 29224827 (avM LaneObligation414135.basis 29224827) (w &&& 29224827)) ∧
+    1≤((s.ws.map W.tt).toFinset.filter (fun w=>isFlatOn 29224827 w=true)).card
+theorem byFace35 (s : St) (ok : fits35 s) (h : SubRefute LaneObligation414135.basis 29224827 10 1) :
+    RootProof cell goal opposite flags 0 11 1 s := by
+  left
+  exact impossibleOnFace LaneObligation414135.basis cell goal 29224827 11 1 1 s (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) ok.1 ok.2 h
+def fits32 (s : St) : Prop :=
+    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 980925 (avM LaneObligation414132.basis 980925) (w &&& 980925)) ∧
+    2≤((s.ws.map W.tt).toFinset.filter (fun w=>isFlatOn 980925 w=true)).card
+theorem byFace32 (s : St) (ok : fits32 s) (h : SubRefute LaneObligation414132.basis 980925 9 1) :
+    RootProof cell goal opposite flags 0 11 1 s := by
+  left
+  exact impossibleOnFace LaneObligation414132.basis cell goal 980925 11 1 2 s (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) ok.1 ok.2 h
+def fits2 (s : St) : Prop :=
+    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 16236015 (avM LaneObligation414102.basis 16236015) (w &&& 16236015)) ∧
+    1≤((s.ws.map W.tt).toFinset.filter (fun w=>isFlatOn 16236015 w=true)).card
+theorem byFace2 (s : St) (ok : fits2 s) (h : SubRefute LaneObligation414102.basis 16236015 10 1) :
+    RootProof cell goal opposite flags 0 11 1 s := by
+  left
+  exact impossibleOnFace LaneObligation414102.basis cell goal 16236015 11 1 1 s (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) ok.1 ok.2 h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem covers : ∀k : Fin 36,fits35 (state k) ∨ fits32 (state k) ∨ fits2 (state k) := by
+  unfold fits35 fits32 fits2 inAvailM
+  decide +kernel
+theorem fromFaces
+    (h35 : SubRefute LaneObligation414135.basis 29224827 10 1)
+    (h32 : SubRefute LaneObligation414132.basis 980925 9 1)
+    (h2 : SubRefute LaneObligation414102.basis 16236015 10 1)
+    : SubRefute base cell 11 1 := by
+  apply proveFromStocks base correct (by simp)
+  change ∀s∈liveRoots,RootProof cell goal opposite flags 0 11 1 s
+  intro s hs
+  obtain ⟨j,hj,eq⟩:=List.getElem_of_mem hs
+  let k : Fin 36 := ⟨j,by rw [count] at hj;exact hj⟩
+  have same : state k=s := by change liveRoots.getD j _=s;rw [List.getD_eq_getElem _ _ hj,eq]
+  rw [←same]
+  rcases covers k with case35|case32|case2
+  · exact byFace35 _ case35 h35
+  · exact byFace32 _ case32 h32
+  · exact byFace2 _ case2 h2
+end LaneObligation4041.Faces
+
+namespace Lanes.Certificate
 structure Entry where
   mask : Nat
   budget : Nat
@@ -5428,11 +5507,11 @@ theorem derive (d : Domain) : ∀ (es : List Entry) (past : List (Nat×Nat)),
       rcases List.mem_cons.mp hp with eq|old
       · subst p;simpa [key] using done
       · exact prior p old
-end PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+end Lanes.Certificate
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-abbrev domain := PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.basis
+namespace Compact414135
+open Lanes Lanes.Certificate
+abbrev domain := LaneObligation414135.basis
 def table : List Entry := [
 ⟨0x63,2,[]⟩,
 ⟨0x231,2,[]⟩,
@@ -5485,22 +5564,6 @@ def table : List Entry := [
 ⟨0x5800b,3,[]⟩,
 ⟨0x5816b,5,[(0x63,3),(0x18003,3),(0x5000a,3),(0x18063,4),(0x5800b,4)]⟩,
 ⟨0x5ad6b,7,[(0x5ad60,6),(0x5ac0b,6),(0x2d6b,6),(0x5816b,6),(0x63,3),(0xc60,3),(0x2520,3),(0x18003,3),(0x18c00,3),(0x5000a,3),(0x4a520,4),(0x5280a,4)]⟩,
-⟨0x14a0,2,[]⟩,
-⟨0x29400,2,[]⟩,
-⟨0x6b400,3,[]⟩,
-⟨0x6b5a0,5,[(0x14a0,3),(0x2520,3),(0x29400,3),(0x4a520,4),(0x6b400,4)]⟩,
-⟨0x28005,2,[]⟩,
-⟨0x6000c,2,[]⟩,
-⟨0x6300c,3,[]⟩,
-⟨0x6b40d,5,[(0x28005,3),(0x29400,3),(0x6000c,3),(0x6300c,4),(0x6b400,4)]⟩,
-⟨0xa5,2,[]⟩,
-⟨0x14a5,3,[]⟩,
-⟨0x35a0,3,[]⟩,
-⟨0x35ad,5,[(0xa5,3),(0x14a0,3),(0x2520,3),(0x14a5,4),(0x35a0,4)]⟩,
-⟨0x280a5,3,[]⟩,
-⟨0x6800d,3,[]⟩,
-⟨0x681ad,5,[(0xa5,3),(0x28005,3),(0x6000c,3),(0x280a5,4),(0x6800d,4)]⟩,
-⟨0x6b5ad,7,[(0x6b5a0,6),(0x6b40d,6),(0x35ad,6),(0x681ad,6),(0xa5,3),(0x14a0,3),(0x2520,3),(0x28005,3),(0x29400,3),(0x6000c,3),(0x4a520,4),(0x6300c,4)]⟩,
 ⟨0x4631,3,[]⟩,
 ⟨0x6720,3,[]⟩,
 ⟨0x6739,5,[(0x231,3),(0x2520,3),(0x4620,3),(0x4631,4),(0x6720,4)]⟩,
@@ -5509,195 +5572,121 @@ def table : List Entry := [
 ⟨0xdec1b,6,[(0x5ac0b,6),(0x18003,3),(0x18c00,3),(0x5000a,3),(0x5280a,4)]⟩,
 ⟨0x9ce73,6,[(0x98273,6),(0x9ce60,6),(0x63,3),(0x231,3),(0xc60,3)]⟩,
 ⟨0xdef7b,8,[(0x5ad6b,8),(0x5ad60,6),(0x98273,6),(0x9ce60,6),(0x5ac0b,6),(0x2d6b,6),(0x5816b,6),(0x6739,6),(0xd837b,7),(0xce739,7),(0xdec1b,7),(0x9ce73,7)]⟩,
-⟨0xa8015,3,[]⟩,
-⟨0xa82b5,5,[(0xa5,3),(0x231,3),(0x28005,3),(0x88231,4),(0xa8015,4)]⟩,
-⟨0xad400,3,[]⟩,
-⟨0xad6a0,5,[(0x14a0,3),(0x4620,3),(0x29400,3),(0x8c620,4),(0xad400,4)]⟩,
-⟨0xe83bd,6,[(0xa82b5,6),(0x681ad,6),(0xa5,3),(0x231,3),(0x28005,3)]⟩,
-⟨0xef41d,6,[(0x6b40d,6),(0x28005,3),(0x29400,3),(0x6000c,3),(0x6300c,4)]⟩,
-⟨0xad6b5,6,[(0xa82b5,6),(0xad6a0,6),(0xa5,3),(0x231,3),(0x14a0,3)]⟩,
-⟨0xef7bd,8,[(0x6b5ad,8),(0x6b5a0,6),(0xa82b5,6),(0xad6a0,6),(0x6b40d,6),(0x35ad,6),(0x681ad,6),(0x6739,6),(0xe83bd,7),(0xce739,7),(0xef41d,7),(0xad6b5,7)]⟩,
 ⟨0xd001a,3,[]⟩,
 ⟨0x1ad001a,5,[(0x5000a,3),(0xa50000,3),(0x1290000,3),(0xd001a,4),(0x1290012,4)]⟩,
 ⟨0x1ad035a,6,[(0x1ad001a,6),(0x5000a,3),(0xa50000,3),(0x1290000,3),(0xd001a,4)]⟩,
 ⟨0xb5816b,6,[(0x5816b,6),(0xb58160,6),(0x63,3),(0x18003,3),(0x5000a,3)]⟩,
 ⟨0x1bd837b,8,[(0x1398273,8),(0x98273,6),(0x1398013,6),(0x1ad001a,6),(0x1300273,6),(0x5816b,6),(0xb58160,6),(0x1398260,6),(0xd837b,7),(0x1ad035a,7),(0xb5816b,7),(0x88231,4)]⟩,
-⟨0xe7,3,[]⟩,
-⟨0x7000e7,5,[(0x63,3),(0xa5,3),(0x300060,3),(0xe7,4),(0x300063,4)]⟩,
-⟨0x38007,3,[]⟩,
-⟨0x318003,3,[]⟩,
-⟨0x738007,5,[(0x18003,3),(0x28005,3),(0x318000,3),(0x38007,4),(0x318003,4)]⟩,
-⟨0x17b8017,6,[(0x1398013,6),(0x738007,6),(0x18003,3),(0x28005,3),(0x318000,3)]⟩,
-⟨0x15a82b5,6,[(0xa82b5,6),(0xa5,3),(0x231,3),(0x28005,3),(0x88231,4)]⟩,
-⟨0x7380e7,6,[(0x7000e7,6),(0x738007,6),(0x63,3),(0xa5,3),(0x18003,3)]⟩,
-⟨0x17b82f7,8,[(0x1398273,8),(0x98273,6),(0xa82b5,6),(0x1398013,6),(0x7000e7,6),(0x738007,6),(0x1300273,6),(0x1398260,6),(0x17b8017,7),(0x15a82b5,7),(0x7380e7,7),(0x88231,4)]⟩,
-⟨0x1ce0,3,[]⟩,
-⟨0x701ce0,5,[(0xc60,3),(0x14a0,3),(0x300060,3),(0x1ce0,4),(0x300c60,4)]⟩,
-⟨0x39c00,3,[]⟩,
-⟨0x318c00,3,[]⟩,
-⟨0x739c00,5,[(0x18c00,3),(0x29400,3),(0x318000,3),(0x39c00,4),(0x318c00,4)]⟩,
-⟨0xf7bc00,6,[(0xb5ac00,6),(0x739c00,6),(0x18c00,3),(0x29400,3),(0x318000,3)]⟩,
-⟨0xd6b5a0,6,[(0x6b5a0,6),(0x14a0,3),(0x2520,3),(0x29400,3),(0x4a520,4)]⟩,
-⟨0x739ce0,6,[(0x701ce0,6),(0x739c00,6),(0xc60,3),(0x14a0,3),(0x18c00,3)]⟩,
-⟨0xf7bde0,8,[(0xb5ad60,8),(0x5ad60,6),(0x6b5a0,6),(0xb5ac00,6),(0x701ce0,6),(0x739c00,6),(0xb02d60,6),(0xb58160,6),(0xf7bc00,7),(0xd6b5a0,7),(0x739ce0,7),(0x4a520,4)]⟩,
-⟨0x17bdc00,6,[(0x139cc00,6),(0x739c00,6),(0x18c00,3),(0x29400,3),(0x318000,3)]⟩,
-⟨0x15ad6a0,6,[(0xad6a0,6),(0x14a0,3),(0x4620,3),(0x29400,3),(0x8c620,4)]⟩,
-⟨0x17bdee0,8,[(0x139ce60,8),(0x9ce60,6),(0xad6a0,6),(0x139cc00,6),(0x701ce0,6),(0x739c00,6),(0x1304e60,6),(0x1398260,6),(0x17bdc00,7),(0x15ad6a0,7),(0x739ce0,7),(0x8c620,4)]⟩,
-⟨0x7000e,3,[]⟩,
-⟨0xa5000a,3,[]⟩,
-⟨0xe7000e,5,[(0x5000a,3),(0x6000c,3),(0xa50000,3),(0x7000e,4),(0xa5000a,4)]⟩,
-⟨0xe7380e,6,[(0xe7000e,6),(0x5000a,3),(0x6000c,3),(0xa50000,3),(0x5280a,4)]⟩,
-⟨0xd6b40d,6,[(0x6b40d,6),(0x28005,3),(0x29400,3),(0x6000c,3),(0x6300c,4)]⟩,
-⟨0xf7800f,6,[(0x738007,6),(0xe7000e,6),(0x18003,3),(0x28005,3),(0x5000a,3)]⟩,
-⟨0x7bc0f,6,[(0x5ac0b,6),(0x6b40d,6),(0x18003,3),(0x18c00,3),(0x28005,3)]⟩,
-⟨0xf7bc0f,8,[(0xb5ac00,6),(0x738007,6),(0x739c00,6),(0x5ac0b,6),(0x6b40d,6),(0xe7000e,6),(0xf7bc00,7),(0xe7380e,7),(0xd6b40d,7),(0xf7800f,7),(0x7bc0f,7),(0x5280a,4)]⟩,
-⟨0x1ef001e,6,[(0x1ad001a,6),(0xe7000e,6),(0x5000a,3),(0x6000c,3),(0xa50000,3)]⟩,
 ⟨0x1ad681a,6,[(0x1ad001a,6),(0x5000a,3),(0xa50000,3),(0x1290000,3),(0x5280a,4)]⟩,
-⟨0x781ef,6,[(0x5816b,6),(0x681ad,6),(0x63,3),(0xa5,3),(0x18003,3)]⟩]
+⟨0x1bdec1b,7,[(0xb5ac00,6),(0x1398013,6),(0x139cc00,6),(0x1ad001a,6),(0x5ac0b,6)]⟩,
+⟨0x1b06f7b,7,[(0xb02d60,6),(0x1300273,6),(0x1304e60,6),(0x2d6b,6),(0x6739,6)]⟩,
+⟨0x1bdef60,7,[(0xb5ad60,8),(0x139ce60,8),(0x5ad60,6),(0x9ce60,6),(0xb5ac00,6),(0x139cc00,6),(0xb02d60,6),(0x1304e60,6),(0xb58160,6),(0x1398260,6),(0x4a520,4),(0x5ac00,4)]⟩,
+⟨0xa5000a,3,[]⟩,
+⟨0x1ad0000,3,[]⟩,
+⟨0x1ad6b5a,7,[(0x1ad001a,6),(0x1ad035a,7),(0x1ad681a,7),(0x5280a,4),(0xd001a,4),(0xa52800,4),(0x1290012,4),(0x1294800,4),(0xa5000a,4),(0x1ad0000,4),(0x5000a,3),(0xa50000,3)]⟩,
+⟨0xb5ad6b,7,[(0xb5ad60,8),(0x5ad6b,8),(0x5ad60,6),(0xb5ac00,6),(0xb02d60,6),(0x5ac0b,6),(0x2d6b,6),(0x5816b,6),(0xb58160,6),(0xb5816b,7),(0x4a520,4),(0x5280a,4)]⟩,
+⟨0x139ce73,7,[(0x1398273,8),(0x139ce60,8),(0x98273,6),(0x9ce60,6),(0x1398013,6),(0x139cc00,6),(0x1300273,6),(0x1304e60,6),(0x1398260,6),(0x9ce73,7),(0x88231,4),(0x8c620,4)]⟩,
+⟨0xd035a,4,[]⟩,
+⟨0x9cc13,4,[]⟩,
+⟨0xce720,4,[]⟩,
+⟨0x1ad6800,4,[]⟩,
+⟨0x18c63,4,[]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem connected : linked [] table=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part0Size7 : (((table.drop 0).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part7Size7 : (((table.drop 7).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part14Size7 : (((table.drop 14).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part21Size7 : (((table.drop 21).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part28Size7 : (((table.drop 28).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part35Size7 : (((table.drop 35).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part42Size7 : (((table.drop 42).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part49Size7 : (((table.drop 49).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part56Size7 : (((table.drop 56).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part63Size7 : (((table.drop 63).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part70Size7 : (((table.drop 70).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem part77Size7 : (((table.drop 77).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
+theorem part77Size1 : (((table.drop 77).take 1).all (nodeOK domain))=true := by decide +kernel
+end Compact414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part84Size7 : (((table.drop 84).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part91Size7 : (((table.drop 91).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part98Size7 : (((table.drop 98).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part105Size7 : (((table.drop 105).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part112Size7 : (((table.drop 112).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part119Size1 : (((table.drop 119).take 1).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact414135
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem allVerified : table.all (nodeOK domain)=true := by
-  have h120 : (table.drop 120).all (nodeOK domain)=true := by decide +kernel
-  have h119:=all_next table (nodeOK domain) 119 1 part119Size1 h120
-  have h112:=all_next table (nodeOK domain) 112 7 part112Size7 h119
-  have h105:=all_next table (nodeOK domain) 105 7 part105Size7 h112
-  have h98:=all_next table (nodeOK domain) 98 7 part98Size7 h105
-  have h91:=all_next table (nodeOK domain) 91 7 part91Size7 h98
-  have h84:=all_next table (nodeOK domain) 84 7 part84Size7 h91
-  have h77:=all_next table (nodeOK domain) 77 7 part77Size7 h84
+  have h78 : (table.drop 78).all (nodeOK domain)=true := by decide +kernel
+  have h77:=all_next table (nodeOK domain) 77 1 part77Size1 h78
   have h70:=all_next table (nodeOK domain) 70 7 part70Size7 h77
   have h63:=all_next table (nodeOK domain) 63 7 part63Size7 h70
   have h56:=all_next table (nodeOK domain) 56 7 part56Size7 h63
@@ -5712,386 +5701,782 @@ theorem allVerified : table.all (nodeOK domain)=true := by
   simpa only [List.drop_zero] using h0
 theorem verifiedAt (j : Nat) (h : j<table.length) : SubRefute domain (table[j].mask) (table[j].budget) 1 :=
   derive domain table [] (by simp) connected allVerified _ (List.getElem_mem h)
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
-theorem valid17 : SubRefute basis 20546163 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 17 (by decide +kernel)
-theorem valid32 : SubRefute basis 11906400 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 32 (by decide +kernel)
-theorem valid41 : SubRefute basis 20565600 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 41 (by decide +kernel)
-theorem valid50 : SubRefute basis 372075 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 50 (by decide +kernel)
-theorem valid66 : SubRefute basis 439725 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 66 (by decide +kernel)
-theorem valid74 : SubRefute basis 913275 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 74 (by decide +kernel)
-theorem valid82 : SubRefute basis 980925 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 82 (by decide +kernel)
-theorem valid87 : SubRefute basis 29197179 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 87 (by decide +kernel)
-theorem valid96 : SubRefute basis 24871671 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 96 (by decide +kernel)
-theorem valid105 : SubRefute basis 16236000 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 105 (by decide +kernel)
-theorem valid108 : SubRefute basis 24895200 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 108 (by decide +kernel)
-theorem valid116 : SubRefute basis 16235535 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 116 (by decide +kernel)
-theorem valid102 : SubRefute basis 16235520 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 102 (by decide +kernel)
-theorem valid93 : SubRefute basis 24870935 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 93 (by decide +kernel)
-theorem valid106 : SubRefute basis 24894464 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 106 (by decide +kernel)
-theorem valid117 : SubRefute basis 32440350 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 117 (by decide +kernel)
-theorem valid70 : SubRefute basis 885627 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 70 (by decide +kernel)
-theorem valid79 : SubRefute basis 951229 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 79 (by decide +kernel)
-theorem valid71 : SubRefute basis 845625 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 71 (by decide +kernel)
-theorem valid112 : SubRefute basis 15153166 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 112 (by decide +kernel)
-theorem valid94 : SubRefute basis 22708917 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 94 (by decide +kernel)
-theorem valid103 : SubRefute basis 14071200 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 103 (by decide +kernel)
-theorem valid107 : SubRefute basis 22730400 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 107 (by decide +kernel)
-theorem valid113 : SubRefute basis 14070797 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 113 (by decide +kernel)
-theorem valid85 : SubRefute basis 28115802 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 85 (by decide +kernel)
-theorem valid72 : SubRefute basis 912411 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 72 (by decide +kernel)
-theorem valid80 : SubRefute basis 979997 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 80 (by decide +kernel)
-theorem valid118 : SubRefute basis 28141594 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 118 (by decide +kernel)
-theorem valid73 : SubRefute basis 642675 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 73 (by decide +kernel)
-theorem valid81 : SubRefute basis 710325 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 81 (by decide +kernel)
-theorem valid86 : SubRefute basis 11895147 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 86 (by decide +kernel)
-theorem valid114 : SubRefute basis 16220175 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 114 (by decide +kernel)
-theorem valid115 : SubRefute basis 506895 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 115 (by decide +kernel)
-theorem valid95 : SubRefute basis 7569639 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 95 (by decide +kernel)
-theorem valid104 : SubRefute basis 7576800 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 104 (by decide +kernel)
-theorem valid119 : SubRefute basis 492015 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 119 (by decide +kernel)
-theorem valid23 : SubRefute basis 372064 5 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 23 (by decide +kernel)
-theorem valid54 : SubRefute basis 439712 5 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 54 (by decide +kernel)
-theorem valid5 : SubRefute basis 623219 5 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 5 (by decide +kernel)
-theorem valid36 : SubRefute basis 642656 5 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4041.verifiedAt 36 (by decide +kernel)
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+end Compact414135
+namespace LaneObligation414135
+open Lanes
+theorem valid17 : SubRefute basis 20546163 7 1 := Compact414135.verifiedAt 17 (by decide +kernel)
+theorem valid32 : SubRefute basis 11906400 7 1 := Compact414135.verifiedAt 32 (by decide +kernel)
+theorem valid41 : SubRefute basis 20565600 7 1 := Compact414135.verifiedAt 41 (by decide +kernel)
+theorem valid50 : SubRefute basis 372075 7 1 := Compact414135.verifiedAt 50 (by decide +kernel)
+theorem valid58 : SubRefute basis 913275 8 1 := Compact414135.verifiedAt 58 (by decide +kernel)
+theorem valid63 : SubRefute basis 29197179 8 1 := Compact414135.verifiedAt 63 (by decide +kernel)
+theorem valid23 : SubRefute basis 372064 5 1 := Compact414135.verifiedAt 23 (by decide +kernel)
+theorem valid5 : SubRefute basis 623219 5 1 := Compact414135.verifiedAt 5 (by decide +kernel)
+theorem valid36 : SubRefute basis 642656 5 1 := Compact414135.verifiedAt 36 (by decide +kernel)
+theorem valid26 : SubRefute basis 11906048 5 1 := Compact414135.verifiedAt 26 (by decide +kernel)
+theorem valid9 : SubRefute basis 20545555 5 1 := Compact414135.verifiedAt 9 (by decide +kernel)
+theorem valid38 : SubRefute basis 20564992 5 1 := Compact414135.verifiedAt 38 (by decide +kernel)
+theorem valid60 : SubRefute basis 28114970 5 1 := Compact414135.verifiedAt 60 (by decide +kernel)
+theorem valid29 : SubRefute basis 11545952 5 1 := Compact414135.verifiedAt 29 (by decide +kernel)
+theorem valid13 : SubRefute basis 19923571 5 1 := Compact414135.verifiedAt 13 (by decide +kernel)
+theorem valid40 : SubRefute basis 19943008 5 1 := Compact414135.verifiedAt 40 (by decide +kernel)
+theorem valid44 : SubRefute basis 371723 5 1 := Compact414135.verifiedAt 44 (by decide +kernel)
+theorem valid46 : SubRefute basis 11627 5 1 := Compact414135.verifiedAt 46 (by decide +kernel)
+theorem valid49 : SubRefute basis 360811 5 1 := Compact414135.verifiedAt 49 (by decide +kernel)
+theorem valid53 : SubRefute basis 26425 5 1 := Compact414135.verifiedAt 53 (by decide +kernel)
+theorem valid31 : SubRefute basis 11895136 5 1 := Compact414135.verifiedAt 31 (by decide +kernel)
+theorem valid16 : SubRefute basis 20546144 5 1 := Compact414135.verifiedAt 16 (by decide +kernel)
+theorem valid54 : SubRefute basis 885627 6 1 := Compact414135.verifiedAt 54 (by decide +kernel)
+theorem valid55 : SubRefute basis 845625 6 1 := Compact414135.verifiedAt 55 (by decide +kernel)
+theorem valid61 : SubRefute basis 28115802 6 1 := Compact414135.verifiedAt 61 (by decide +kernel)
+theorem valid56 : SubRefute basis 912411 6 1 := Compact414135.verifiedAt 56 (by decide +kernel)
+theorem valid64 : SubRefute basis 28141594 6 1 := Compact414135.verifiedAt 64 (by decide +kernel)
+theorem valid57 : SubRefute basis 642675 6 1 := Compact414135.verifiedAt 57 (by decide +kernel)
+theorem valid62 : SubRefute basis 11895147 6 1 := Compact414135.verifiedAt 62 (by decide +kernel)
+theorem valid65 : SubRefute basis 29223963 7 1 := Compact414135.verifiedAt 65 (by decide +kernel)
+theorem valid66 : SubRefute basis 28340091 7 1 := Compact414135.verifiedAt 66 (by decide +kernel)
+theorem valid67 : SubRefute basis 29224800 7 1 := Compact414135.verifiedAt 67 (by decide +kernel)
+theorem valid70 : SubRefute basis 28142426 7 1 := Compact414135.verifiedAt 70 (by decide +kernel)
+theorem valid71 : SubRefute basis 11906411 7 1 := Compact414135.verifiedAt 71 (by decide +kernel)
+theorem valid72 : SubRefute basis 20565619 7 1 := Compact414135.verifiedAt 72 (by decide +kernel)
+theorem valid73 : SubRefute basis 852826 4 1 := Compact414135.verifiedAt 73 (by decide +kernel)
+theorem valid74 : SubRefute basis 642067 4 1 := Compact414135.verifiedAt 74 (by decide +kernel)
+theorem valid75 : SubRefute basis 845600 4 1 := Compact414135.verifiedAt 75 (by decide +kernel)
+theorem valid76 : SubRefute basis 28141568 4 1 := Compact414135.verifiedAt 76 (by decide +kernel)
+theorem valid77 : SubRefute basis 101475 4 1 := Compact414135.verifiedAt 77 (by decide +kernel)
+end LaneObligation414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
-def cuts120 : List (Nat×Nat) := [(0x1398273,8),(0xb5ad60,8),(0x139ce60,8),(0x5ad6b,8),(0x6b5ad,8),(0xdef7b,9),(0xef7bd,9),(0x1bd837b,9),(0x17b82f7,9),(0xf7bde0,9),(0x17bdee0,9),(0xf7bc0f,9),(0xf7bc00,7),(0x17b8017,7),(0x17bdc00,7),(0x1ef001e,7),(0xd837b,7),(0xe83bd,7),(0xce739,7),(0xe7380e,7),(0x15a82b5,7),(0xd6b5a0,7),(0x15ad6a0,7),(0xd6b40d,7),(0x1ad035a,7),(0xdec1b,7),(0xef41d,7),(0x1ad681a,7),(0x9ce73,7),(0xad6b5,7),(0xb5816b,7),(0xf7800f,7),(0x7bc0f,7),(0x7380e7,7),(0x739ce0,7),(0x781ef,7),(0x5ad60,6),(0x6b5a0,6),(0x98273,6),(0x9ce60,6)]
-def input120 := mkInpw basis 33554431 2947126 cuts120
-abbrev rejects120 (s : St) := !noptF 33554431 2947126 30607305 (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+63*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) 11 1 s.ls s.pz s.ws
-abbrev roots120 : List St := (input120.sublists.filter (okRoot (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+63*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (596523235*2^0+579479714*2^30+613566626*2^60+613566756*2^90+613566756*2^120+613566756*2^150+613566756*2^180+630610276*2^210) 11)).map
-    (fun l=>⟨0,Nat.sub (596523235*2^0+579479714*2^30+613566626*2^60+613566756*2^90+613566756*2^120+613566756*2^150+613566756*2^180+630610276*2^210) (sumC l),l⟩)
+namespace LaneObligation414135
+open Lanes
+def cuts78 : List (Nat×Nat) := [(0x1398273,8),(0xb5ad60,8),(0x139ce60,8),(0x5ad6b,8),(0xdef7b,9),(0x1bd837b,9),(0x5ad60,6),(0x98273,6),(0x9ce60,6),(0xb5ac00,6),(0x1398013,6),(0x139cc00,6),(0x1ad001a,6),(0xb02d60,6),(0x1300273,6),(0x1304e60,6),(0x5ac0b,6),(0x2d6b,6),(0x5816b,6),(0x6739,6),(0xb58160,6),(0x1398260,6),(0xd837b,7),(0xce739,7),(0x1ad035a,7),(0xdec1b,7),(0x1ad681a,7),(0x9ce73,7),(0xb5816b,7),(0x1bdec1b,8),(0x1b06f7b,8),(0x1bdef60,8),(0x1ad6b5a,8),(0xb5ad6b,8),(0x139ce73,8),(0xd035a,5),(0x9cc13,5),(0xce720,5),(0x1ad6800,5),(0x18c63,5)]
+def input78 := mkInpw basis 29224827 2943026 cuts78
+abbrev rejects78 (s : St) := !noptF 29224827 2943026 26281801 (1073741823*2^0+1073741823*2^30+1073741823*2^60+1023*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) 10 1 s.ls s.pz s.ws
+abbrev roots78 : List St := (input78.sublists.filter (okRoot (1073741823*2^0+1073741823*2^30+1073741823*2^60+1023*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (562702498*2^0+613566753*2^30+613566756*2^60+613566756*2^90+596523300*2^120+579746019*2^150+579479714*2^180+630610277*2^210) 10)).map
+    (fun l=>⟨0,Nat.sub (562702498*2^0+613566753*2^30+613566756*2^60+613566756*2^90+596523300*2^120+579746019*2^150+579479714*2^180+630610277*2^210) (sumC l),l⟩)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem config120 : checkNode basis 33554431 2947126 30607305 (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+63*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (596523235*2^0+579479714*2^30+613566626*2^60+613566756*2^90+613566756*2^120+613566756*2^150+613566756*2^180+630610276*2^210) 11 cuts120 input120=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
-def cell : Nat := 33554431
-def goal : Nat := 2947126
-def opposite : Nat := 30607305
-def flags : Nat := 2^156-1
+theorem config78 : checkNode basis 29224827 2943026 26281801 (1073741823*2^0+1073741823*2^30+1073741823*2^60+1023*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (562702498*2^0+613566753*2^30+613566756*2^60+613566756*2^90+596523300*2^120+579746019*2^150+579479714*2^180+630610277*2^210) 10 cuts78 input78=true := by decide +kernel
+end LaneObligation414135
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
+def cell : Nat := 29224827
+def goal : Nat := 2943026
+def opposite : Nat := 26281801
+def flags : Nat := 2^100-1
 def guard : Nat := packedGuard 40
 def reject (k nu : Nat) (s : St) := !noptF cell goal opposite flags guard k nu s.ls s.pz s.ws
-def initial := roots120
+def initial := roots78
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem agrees : rejects120=reject 11 1 := rfl
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem agrees : rejects78=reject 10 1 := rfl
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At0N1 : (((initial).drop 0).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At0N1 : (((initial).drop 0).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At1N1 : (((initial).drop 1).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At2N1 : (((initial).drop 2).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At2N1 : (((initial).drop 2).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At3N1 : (((initial).drop 3).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At3N1 : (((initial).drop 3).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At4N1 : (((initial).drop 4).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At4N1 : (((initial).drop 4).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At5N1 : (((initial).drop 5).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At5N1 : (((initial).drop 5).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At6N1 : (((initial).drop 6).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At6N1 : (((initial).drop 6).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At7N1 : (((initial).drop 7).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At7N1 : (((initial).drop 7).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At8N1 : (((initial).drop 8).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At8N1 : (((initial).drop 8).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At9N1 : (((initial).drop 9).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At9N1 : (((initial).drop 9).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At10N1 : (((initial).drop 10).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At10N1 : (((initial).drop 10).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At11N1 : (((initial).drop 11).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At11N1 : (((initial).drop 11).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At12N1 : (((initial).drop 12).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At12N1 : (((initial).drop 12).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At13N1 : (((initial).drop 13).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At13N1 : (((initial).drop 13).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At14N1 : (((initial).drop 14).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At14N1 : (((initial).drop 14).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At15N1 : (((initial).drop 15).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At15N1 : (((initial).drop 15).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At16N1 : (((initial).drop 16).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At16N1 : (((initial).drop 16).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At17N1 : (((initial).drop 17).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At17N1 : (((initial).drop 17).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At18N1 : (((initial).drop 18).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At18N1 : (((initial).drop 18).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At19N1 : (((initial).drop 19).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At19N1 : (((initial).drop 19).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At20N1 : (((initial).drop 20).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At20N1 : (((initial).drop 20).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At21N1 : (((initial).drop 21).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At21N1 : (((initial).drop 21).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At22N1 : (((initial).drop 22).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At22N1 : (((initial).drop 22).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At23N1 : (((initial).drop 23).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At23N1 : (((initial).drop 23).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At24N1 : (((initial).drop 24).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At24N1 : (((initial).drop 24).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At25N1 : (((initial).drop 25).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At25N1 : (((initial).drop 25).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At26N1 : (((initial).drop 26).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At26N1 : (((initial).drop 26).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At27N1 : (((initial).drop 27).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At27N1 : (((initial).drop 27).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At28N1 : (((initial).drop 28).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At28N1 : (((initial).drop 28).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At1N1 : (((initial).drop 1).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At29N1 : (((initial).drop 29).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+theorem R414135N78At29N1 : (((initial).drop 29).take 1).all (reject 10 1)=true := by decide +kernel
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+namespace LaneObligation414135.Parts78
+open Lanes LaneObligation414135
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R4041N120At30N1 : (((initial).drop 30).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R4041N120At31N1 : (((initial).drop 31).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R4041N120At32N1 : (((initial).drop 32).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R4041N120At33N1 : (((initial).drop 33).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R4041N120At34N1 : (((initial).drop 34).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R4041N120At35N1 : (((initial).drop 35).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R4041N120Done : (initial).all (reject 11 1)=true := by
-  have tail36 : ((initial).drop 36).all (reject 11 1)=true := by decide +kernel
-  have tail35:=all_next (initial) (reject 11 1) 35 1 R4041N120At35N1 tail36
-  have tail34:=all_next (initial) (reject 11 1) 34 1 R4041N120At34N1 tail35
-  have tail33:=all_next (initial) (reject 11 1) 33 1 R4041N120At33N1 tail34
-  have tail32:=all_next (initial) (reject 11 1) 32 1 R4041N120At32N1 tail33
-  have tail31:=all_next (initial) (reject 11 1) 31 1 R4041N120At31N1 tail32
-  have tail30:=all_next (initial) (reject 11 1) 30 1 R4041N120At30N1 tail31
-  have tail29:=all_next (initial) (reject 11 1) 29 1 R4041N120At29N1 tail30
-  have tail28:=all_next (initial) (reject 11 1) 28 1 R4041N120At28N1 tail29
-  have tail27:=all_next (initial) (reject 11 1) 27 1 R4041N120At27N1 tail28
-  have tail26:=all_next (initial) (reject 11 1) 26 1 R4041N120At26N1 tail27
-  have tail25:=all_next (initial) (reject 11 1) 25 1 R4041N120At25N1 tail26
-  have tail24:=all_next (initial) (reject 11 1) 24 1 R4041N120At24N1 tail25
-  have tail23:=all_next (initial) (reject 11 1) 23 1 R4041N120At23N1 tail24
-  have tail22:=all_next (initial) (reject 11 1) 22 1 R4041N120At22N1 tail23
-  have tail21:=all_next (initial) (reject 11 1) 21 1 R4041N120At21N1 tail22
-  have tail20:=all_next (initial) (reject 11 1) 20 1 R4041N120At20N1 tail21
-  have tail19:=all_next (initial) (reject 11 1) 19 1 R4041N120At19N1 tail20
-  have tail18:=all_next (initial) (reject 11 1) 18 1 R4041N120At18N1 tail19
-  have tail17:=all_next (initial) (reject 11 1) 17 1 R4041N120At17N1 tail18
-  have tail16:=all_next (initial) (reject 11 1) 16 1 R4041N120At16N1 tail17
-  have tail15:=all_next (initial) (reject 11 1) 15 1 R4041N120At15N1 tail16
-  have tail14:=all_next (initial) (reject 11 1) 14 1 R4041N120At14N1 tail15
-  have tail13:=all_next (initial) (reject 11 1) 13 1 R4041N120At13N1 tail14
-  have tail12:=all_next (initial) (reject 11 1) 12 1 R4041N120At12N1 tail13
-  have tail11:=all_next (initial) (reject 11 1) 11 1 R4041N120At11N1 tail12
-  have tail10:=all_next (initial) (reject 11 1) 10 1 R4041N120At10N1 tail11
-  have tail9:=all_next (initial) (reject 11 1) 9 1 R4041N120At9N1 tail10
-  have tail8:=all_next (initial) (reject 11 1) 8 1 R4041N120At8N1 tail9
-  have tail7:=all_next (initial) (reject 11 1) 7 1 R4041N120At7N1 tail8
-  have tail6:=all_next (initial) (reject 11 1) 6 1 R4041N120At6N1 tail7
-  have tail5:=all_next (initial) (reject 11 1) 5 1 R4041N120At5N1 tail6
-  have tail4:=all_next (initial) (reject 11 1) 4 1 R4041N120At4N1 tail5
-  have tail3:=all_next (initial) (reject 11 1) 3 1 R4041N120At3N1 tail4
-  have tail2:=all_next (initial) (reject 11 1) 2 1 R4041N120At2N1 tail3
-  have tail1:=all_next (initial) (reject 11 1) 1 1 R4041N120At1N1 tail2
-  have tail0:=all_next (initial) (reject 11 1) 0 1 R4041N120At0N1 tail1
+theorem R414135N78Done : (initial).all (reject 10 1)=true := by
+  have tail30 : ((initial).drop 30).all (reject 10 1)=true := by decide +kernel
+  have tail29:=all_next (initial) (reject 10 1) 29 1 R414135N78At29N1 tail30
+  have tail28:=all_next (initial) (reject 10 1) 28 1 R414135N78At28N1 tail29
+  have tail27:=all_next (initial) (reject 10 1) 27 1 R414135N78At27N1 tail28
+  have tail26:=all_next (initial) (reject 10 1) 26 1 R414135N78At26N1 tail27
+  have tail25:=all_next (initial) (reject 10 1) 25 1 R414135N78At25N1 tail26
+  have tail24:=all_next (initial) (reject 10 1) 24 1 R414135N78At24N1 tail25
+  have tail23:=all_next (initial) (reject 10 1) 23 1 R414135N78At23N1 tail24
+  have tail22:=all_next (initial) (reject 10 1) 22 1 R414135N78At22N1 tail23
+  have tail21:=all_next (initial) (reject 10 1) 21 1 R414135N78At21N1 tail22
+  have tail20:=all_next (initial) (reject 10 1) 20 1 R414135N78At20N1 tail21
+  have tail19:=all_next (initial) (reject 10 1) 19 1 R414135N78At19N1 tail20
+  have tail18:=all_next (initial) (reject 10 1) 18 1 R414135N78At18N1 tail19
+  have tail17:=all_next (initial) (reject 10 1) 17 1 R414135N78At17N1 tail18
+  have tail16:=all_next (initial) (reject 10 1) 16 1 R414135N78At16N1 tail17
+  have tail15:=all_next (initial) (reject 10 1) 15 1 R414135N78At15N1 tail16
+  have tail14:=all_next (initial) (reject 10 1) 14 1 R414135N78At14N1 tail15
+  have tail13:=all_next (initial) (reject 10 1) 13 1 R414135N78At13N1 tail14
+  have tail12:=all_next (initial) (reject 10 1) 12 1 R414135N78At12N1 tail13
+  have tail11:=all_next (initial) (reject 10 1) 11 1 R414135N78At11N1 tail12
+  have tail10:=all_next (initial) (reject 10 1) 10 1 R414135N78At10N1 tail11
+  have tail9:=all_next (initial) (reject 10 1) 9 1 R414135N78At9N1 tail10
+  have tail8:=all_next (initial) (reject 10 1) 8 1 R414135N78At8N1 tail9
+  have tail7:=all_next (initial) (reject 10 1) 7 1 R414135N78At7N1 tail8
+  have tail6:=all_next (initial) (reject 10 1) 6 1 R414135N78At6N1 tail7
+  have tail5:=all_next (initial) (reject 10 1) 5 1 R414135N78At5N1 tail6
+  have tail4:=all_next (initial) (reject 10 1) 4 1 R414135N78At4N1 tail5
+  have tail3:=all_next (initial) (reject 10 1) 3 1 R414135N78At3N1 tail4
+  have tail2:=all_next (initial) (reject 10 1) 2 1 R414135N78At2N1 tail3
+  have tail1:=all_next (initial) (reject 10 1) 1 1 R414135N78At1N1 tail2
+  have tail0:=all_next (initial) (reject 10 1) 0 1 R414135N78At0N1 tail1
   simpa only [List.drop_zero] using tail0
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+end LaneObligation414135.Parts78
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.Parts120
+namespace LaneObligation414135
+open Lanes LaneObligation414135.Parts78
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem dead120 : roots120.all rejects120=true := by rw [agrees];exact R4041N120Done
+theorem dead78 : roots78.all rejects78=true := by rw [agrees];exact R414135N78Done
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem valid120 : SubRefute basis 33554431 11 1 := prove_submat basis config120 (ball_cons valid17 (ball_cons valid32 (ball_cons valid41 (ball_cons valid50 (ball_cons valid66 (ball_cons valid74 (ball_cons valid82 (ball_cons valid87 (ball_cons valid96 (ball_cons valid105 (ball_cons valid108 (ball_cons valid116 (ball_cons valid102 (ball_cons valid93 (ball_cons valid106 (ball_cons valid117 (ball_cons valid70 (ball_cons valid79 (ball_cons valid71 (ball_cons valid112 (ball_cons valid94 (ball_cons valid103 (ball_cons valid107 (ball_cons valid113 (ball_cons valid85 (ball_cons valid72 (ball_cons valid80 (ball_cons valid118 (ball_cons valid73 (ball_cons valid81 (ball_cons valid86 (ball_cons valid114 (ball_cons valid115 (ball_cons valid95 (ball_cons valid104 (ball_cons valid119 (ball_cons valid23 (ball_cons valid54 (ball_cons valid5 (ball_cons valid36 (ball_nil))))))))))))))))))))))))))))))))))))))))) dead120
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041
+theorem valid78 : SubRefute basis 29224827 10 1 := prove_submat basis config78 (ball_cons valid17 (ball_cons valid32 (ball_cons valid41 (ball_cons valid50 (ball_cons valid58 (ball_cons valid63 (ball_cons valid23 (ball_cons valid5 (ball_cons valid36 (ball_cons valid26 (ball_cons valid9 (ball_cons valid38 (ball_cons valid60 (ball_cons valid29 (ball_cons valid13 (ball_cons valid40 (ball_cons valid44 (ball_cons valid46 (ball_cons valid49 (ball_cons valid53 (ball_cons valid31 (ball_cons valid16 (ball_cons valid54 (ball_cons valid55 (ball_cons valid61 (ball_cons valid56 (ball_cons valid64 (ball_cons valid57 (ball_cons valid62 (ball_cons valid65 (ball_cons valid66 (ball_cons valid67 (ball_cons valid70 (ball_cons valid71 (ball_cons valid72 (ball_cons valid73 (ball_cons valid74 (ball_cons valid75 (ball_cons valid76 (ball_cons valid77 (ball_nil))))))))))))))))))))))))))))))))))))))))) dead78
+end LaneObligation414135
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-abbrev domain := PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4005.basis
+namespace Compact414132
+open Lanes Lanes.Certificate
+abbrev domain := LaneObligation414132.basis
+def table : List Entry := [
+⟨0x28005,3,[]⟩,
+⟨0x29400,3,[]⟩,
+⟨0x6000c,3,[]⟩,
+⟨0x6800d,4,[]⟩,
+⟨0x6b400,4,[]⟩,
+⟨0x6b40d,6,[(0x28005,4),(0x29400,4),(0x6000c,4),(0x6800d,5),(0x6b400,5)]⟩,
+⟨0xa5,3,[]⟩,
+⟨0x1ad,4,[]⟩,
+⟨0x681ad,6,[(0xa5,4),(0x28005,4),(0x6000c,4),(0x6800d,5),(0x1ad,5)]⟩,
+⟨0xe83bd,7,[(0x681ad,7),(0xa5,4),(0x28005,4),(0x6000c,4),(0x6800d,5)]⟩,
+⟨0x14a0,3,[]⟩,
+⟨0x6b5ad,7,[(0x6b40d,7),(0x681ad,7),(0xa5,4),(0x14a0,4),(0x28005,4)]⟩,
+⟨0xef41d,7,[(0x6b40d,7),(0x28005,4),(0x29400,4),(0x6000c,4),(0x6800d,5)]⟩,
+⟨0xa8015,4,[]⟩,
+⟨0xad400,4,[]⟩,
+⟨0xe001c,4,[]⟩,
+⟨0x6300c,4,[]⟩,
+⟨0x35ad,5,[]⟩,
+⟨0x6b5a0,5,[]⟩,
+⟨0xa82b5,5,[]⟩,
+⟨0xad6a0,5,[]⟩,
+⟨0xe701c,5,[]⟩,
+⟨0xe801d,5,[]⟩,
+⟨0xef400,5,[]⟩,
+⟨0xef7a0,6,[(0x14a0,4),(0x29400,4),(0x6b400,5),(0xad400,5),(0x6b5a0,6)]⟩,
+⟨0xad6b5,6,[(0xa5,4),(0x14a0,4),(0x28005,4),(0x29400,4),(0xa8015,5)]⟩,
+⟨0x2b5,3,[]⟩,
+⟨0x14a5,3,[]⟩,
+⟨0x35a0,3,[]⟩,
+⟨0x56a0,3,[]⟩,
+⟨0x280a5,3,[]⟩,
+⟨0x29405,3,[]⟩,
+⟨0x294a0,3,[]⟩,
+⟨0x6018c,3,[]⟩,
+⟨0xd,1,[]⟩,
+⟨0xe039c,4,[]⟩,
+⟨0xad415,4,[]⟩,
+⟨0x6318c,4,[]⟩,
+⟨0x294a5,4,[]⟩,
+⟨0x3bd,4,[]⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem connected : linked [] table=true := by decide +kernel
+end Compact414132
+
+namespace Compact414132
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part0Size7 : (((table.drop 0).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414132
+
+namespace Compact414132
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part7Size7 : (((table.drop 7).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414132
+
+namespace Compact414132
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part14Size7 : (((table.drop 14).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414132
+
+namespace Compact414132
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part21Size7 : (((table.drop 21).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414132
+
+namespace Compact414132
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part28Size7 : (((table.drop 28).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414132
+
+namespace Compact414132
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part35Size5 : (((table.drop 35).take 5).all (nodeOK domain))=true := by decide +kernel
+end Compact414132
+
+namespace Compact414132
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem allVerified : table.all (nodeOK domain)=true := by
+  have h40 : (table.drop 40).all (nodeOK domain)=true := by decide +kernel
+  have h35:=all_next table (nodeOK domain) 35 5 part35Size5 h40
+  have h28:=all_next table (nodeOK domain) 28 7 part28Size7 h35
+  have h21:=all_next table (nodeOK domain) 21 7 part21Size7 h28
+  have h14:=all_next table (nodeOK domain) 14 7 part14Size7 h21
+  have h7:=all_next table (nodeOK domain) 7 7 part7Size7 h14
+  have h0:=all_next table (nodeOK domain) 0 7 part0Size7 h7
+  simpa only [List.drop_zero] using h0
+theorem verifiedAt (j : Nat) (h : j<table.length) : SubRefute domain (table[j].mask) (table[j].budget) 1 :=
+  derive domain table [] (by simp) connected allVerified _ (List.getElem_mem h)
+end Compact414132
+namespace LaneObligation414132
+open Lanes
+theorem valid5 : SubRefute basis 439309 6 1 := Compact414132.verifiedAt 5 (by decide +kernel)
+theorem valid8 : SubRefute basis 426413 6 1 := Compact414132.verifiedAt 8 (by decide +kernel)
+theorem valid9 : SubRefute basis 951229 7 1 := Compact414132.verifiedAt 9 (by decide +kernel)
+theorem valid11 : SubRefute basis 439725 7 1 := Compact414132.verifiedAt 11 (by decide +kernel)
+theorem valid12 : SubRefute basis 979997 7 1 := Compact414132.verifiedAt 12 (by decide +kernel)
+theorem valid3 : SubRefute basis 425997 4 1 := Compact414132.verifiedAt 3 (by decide +kernel)
+theorem valid7 : SubRefute basis 429 4 1 := Compact414132.verifiedAt 7 (by decide +kernel)
+theorem valid4 : SubRefute basis 439296 4 1 := Compact414132.verifiedAt 4 (by decide +kernel)
+theorem valid13 : SubRefute basis 688149 4 1 := Compact414132.verifiedAt 13 (by decide +kernel)
+theorem valid14 : SubRefute basis 709632 4 1 := Compact414132.verifiedAt 14 (by decide +kernel)
+theorem valid15 : SubRefute basis 917532 4 1 := Compact414132.verifiedAt 15 (by decide +kernel)
+theorem valid16 : SubRefute basis 405516 4 1 := Compact414132.verifiedAt 16 (by decide +kernel)
+theorem valid6 : SubRefute basis 165 3 1 := Compact414132.verifiedAt 6 (by decide +kernel)
+theorem valid10 : SubRefute basis 5280 3 1 := Compact414132.verifiedAt 10 (by decide +kernel)
+theorem valid0 : SubRefute basis 163845 3 1 := Compact414132.verifiedAt 0 (by decide +kernel)
+theorem valid1 : SubRefute basis 168960 3 1 := Compact414132.verifiedAt 1 (by decide +kernel)
+theorem valid2 : SubRefute basis 393228 3 1 := Compact414132.verifiedAt 2 (by decide +kernel)
+theorem valid17 : SubRefute basis 13741 5 1 := Compact414132.verifiedAt 17 (by decide +kernel)
+theorem valid18 : SubRefute basis 439712 5 1 := Compact414132.verifiedAt 18 (by decide +kernel)
+theorem valid19 : SubRefute basis 688821 5 1 := Compact414132.verifiedAt 19 (by decide +kernel)
+theorem valid20 : SubRefute basis 710304 5 1 := Compact414132.verifiedAt 20 (by decide +kernel)
+theorem valid21 : SubRefute basis 946204 5 1 := Compact414132.verifiedAt 21 (by decide +kernel)
+theorem valid22 : SubRefute basis 950301 5 1 := Compact414132.verifiedAt 22 (by decide +kernel)
+theorem valid23 : SubRefute basis 979968 5 1 := Compact414132.verifiedAt 23 (by decide +kernel)
+theorem valid24 : SubRefute basis 980896 6 1 := Compact414132.verifiedAt 24 (by decide +kernel)
+theorem valid25 : SubRefute basis 710325 6 1 := Compact414132.verifiedAt 25 (by decide +kernel)
+theorem valid26 : SubRefute basis 693 3 1 := Compact414132.verifiedAt 26 (by decide +kernel)
+theorem valid27 : SubRefute basis 5285 3 1 := Compact414132.verifiedAt 27 (by decide +kernel)
+theorem valid28 : SubRefute basis 13728 3 1 := Compact414132.verifiedAt 28 (by decide +kernel)
+theorem valid29 : SubRefute basis 22176 3 1 := Compact414132.verifiedAt 29 (by decide +kernel)
+theorem valid30 : SubRefute basis 164005 3 1 := Compact414132.verifiedAt 30 (by decide +kernel)
+theorem valid31 : SubRefute basis 168965 3 1 := Compact414132.verifiedAt 31 (by decide +kernel)
+theorem valid32 : SubRefute basis 169120 3 1 := Compact414132.verifiedAt 32 (by decide +kernel)
+theorem valid33 : SubRefute basis 393612 3 1 := Compact414132.verifiedAt 33 (by decide +kernel)
+theorem valid34 : SubRefute basis 13 1 1 := Compact414132.verifiedAt 34 (by decide +kernel)
+theorem valid35 : SubRefute basis 918428 4 1 := Compact414132.verifiedAt 35 (by decide +kernel)
+theorem valid36 : SubRefute basis 709653 4 1 := Compact414132.verifiedAt 36 (by decide +kernel)
+theorem valid37 : SubRefute basis 405900 4 1 := Compact414132.verifiedAt 37 (by decide +kernel)
+theorem valid38 : SubRefute basis 169125 4 1 := Compact414132.verifiedAt 38 (by decide +kernel)
+theorem valid39 : SubRefute basis 957 4 1 := Compact414132.verifiedAt 39 (by decide +kernel)
+end LaneObligation414132
+
+namespace LaneObligation414132
+open Lanes
+def cuts40 : List (Nat×Nat) := [(0x6b40d,7),(0x681ad,7),(0xe83bd,8),(0x6b5ad,8),(0xef41d,8),(0x6800d,5),(0x1ad,5),(0x6b400,5),(0xa8015,5),(0xad400,5),(0xe001c,5),(0x6300c,5),(0xa5,4),(0x14a0,4),(0x28005,4),(0x29400,4),(0x6000c,4),(0x35ad,6),(0x6b5a0,6),(0xa82b5,6),(0xad6a0,6),(0xe701c,6),(0xe801d,6),(0xef400,6),(0xef7a0,7),(0xad6b5,7),(0x2b5,4),(0x14a5,4),(0x35a0,4),(0x56a0,4),(0x280a5,4),(0x29405,4),(0x294a0,4),(0x6018c,4),(0xd,2),(0xe039c,5),(0xad415,5),(0x6318c,5),(0x294a5,5),(0x3bd,5)]
+def input40 := mkInpw basis 980925 847924 cuts40
+abbrev rejects40 (s : St) := !noptF 980925 847924 133001 (1073741823*2^0+1073741823*2^30+7*2^60) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) 9 1 s.ls s.pz s.ws
+abbrev roots40 : List St := (input40.sublists.filter (okRoot (1073741823*2^0+1073741823*2^30+7*2^60) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (562436258*2^0+613566756*2^30+630610212*2^60+596523365*2^90+579746019*2^120+630610274*2^150+664164709*2^180+613566756*2^210) 9)).map
+    (fun l=>⟨0,Nat.sub (562436258*2^0+613566756*2^30+630610212*2^60+596523365*2^90+579746019*2^120+630610274*2^150+664164709*2^180+613566756*2^210) (sumC l),l⟩)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem config40 : checkNode basis 980925 847924 133001 (1073741823*2^0+1073741823*2^30+7*2^60) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (562436258*2^0+613566756*2^30+630610212*2^60+596523365*2^90+579746019*2^120+630610274*2^150+664164709*2^180+613566756*2^210) 9 cuts40 input40=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem dead40 : roots40.all rejects40=true := by decide +kernel
+theorem valid40 : SubRefute basis 980925 9 1 := prove_submat basis config40 (ball_cons valid5 (ball_cons valid8 (ball_cons valid9 (ball_cons valid11 (ball_cons valid12 (ball_cons valid3 (ball_cons valid7 (ball_cons valid4 (ball_cons valid13 (ball_cons valid14 (ball_cons valid15 (ball_cons valid16 (ball_cons valid6 (ball_cons valid10 (ball_cons valid0 (ball_cons valid1 (ball_cons valid2 (ball_cons valid17 (ball_cons valid18 (ball_cons valid19 (ball_cons valid20 (ball_cons valid21 (ball_cons valid22 (ball_cons valid23 (ball_cons valid24 (ball_cons valid25 (ball_cons valid26 (ball_cons valid27 (ball_cons valid28 (ball_cons valid29 (ball_cons valid30 (ball_cons valid31 (ball_cons valid32 (ball_cons valid33 (ball_cons valid34 (ball_cons valid35 (ball_cons valid36 (ball_cons valid37 (ball_cons valid38 (ball_cons valid39 (ball_nil))))))))))))))))))))))))))))))))))))))))) dead40
+end LaneObligation414132
+
+namespace Compact414102
+open Lanes Lanes.Certificate
+abbrev domain := LaneObligation414102.basis
+def table : List Entry := [
+⟨0x7000e7,5,[]⟩,
+⟨0x738007,5,[]⟩,
+⟨0xe7000e,5,[]⟩,
+⟨0xd681ad,6,[]⟩,
+⟨0xf781e0,6,[]⟩,
+⟨0xf7800f,6,[]⟩,
+⟨0x7380e7,6,[]⟩,
+⟨0xe701ce,6,[]⟩,
+⟨0xf001ef,6,[]⟩,
+⟨0xa5,3,[]⟩,
+⟨0x28005,3,[]⟩,
+⟨0x6000c,3,[]⟩,
+⟨0x6800d,4,[]⟩,
+⟨0xd,1,[]⟩,
+⟨0x681ad,6,[(0xa5,4),(0x28005,4),(0x6000c,4),(0x6800d,5),(0xd,2)]⟩,
+⟨0x300060,3,[]⟩,
+⟨0x318000,3,[]⟩,
+⟨0xa50000,3,[]⟩,
+⟨0x318060,4,[]⟩,
+⟨0x210040,1,[]⟩,
+⟨0xb58160,6,[(0x300060,4),(0x318000,4),(0xa50000,4),(0x318060,5),(0x210040,2)]⟩,
+⟨0x5000a5,3,[]⟩,
+⟨0xf781ef,9,[(0x7000e7,6),(0x738007,6),(0xe7000e,6),(0xd681ad,7),(0xf781e0,7),(0xf7800f,7),(0x7380e7,7),(0xe701ce,7),(0xf001ef,7),(0x681ad,7),(0xb58160,7),(0x5000a5,4)]⟩,
+⟨0x29400,3,[]⟩,
+⟨0x6b400,4,[]⟩,
+⟨0x6b40d,6,[(0x28005,4),(0x29400,4),(0x6000c,4),(0x6800d,5),(0x6b400,5)]⟩,
+⟨0x528005,3,[]⟩,
+⟨0x529400,3,[]⟩,
+⟨0xc6000c,3,[]⟩,
+⟨0xd6b40d,7,[(0x6b40d,7),(0x528005,4),(0x529400,4),(0xc6000c,4),(0x28005,4)]⟩,
+⟨0x739c00,5,[]⟩,
+⟨0xf7bc00,6,[]⟩,
+⟨0xe7380e,6,[]⟩,
+⟨0x739c07,6,[]⟩,
+⟨0x738000,3,[]⟩,
+⟨0xf7bc0f,9,[(0xd6b40d,8),(0x738007,6),(0x739c00,6),(0xe7000e,6),(0xf7800f,7),(0xf7bc00,7),(0xe7380e,7),(0x739c07,7),(0x6b40d,7),(0x528005,4),(0x529400,4),(0x738000,4)]⟩,
+⟨0x701ce0,5,[]⟩,
+⟨0x739ce0,6,[]⟩,
+⟨0xf7bde0,8,[(0x701ce0,6),(0x739c00,6),(0xf781e0,7),(0xf7bc00,7),(0x739ce0,7)]⟩,
+⟨0xd035ad,6,[]⟩,
+⟨0x701ce7,6,[]⟩,
+⟨0xf03def,8,[(0x7000e7,6),(0x701ce0,6),(0xd035ad,7),(0x701ce7,7),(0xf001ef,7)]⟩,
+⟨0xd6b5a0,6,[]⟩,
+⟨0xd6b5ad,8,[(0xd6b40d,8),(0xd681ad,7),(0xd6b5a0,7),(0xd035ad,7),(0x6b40d,7)]⟩,
+⟨0x739ce7,7,[(0x7000e7,6),(0x701ce0,6),(0x738007,6),(0x739c00,6),(0x7380e7,7)]⟩,
+⟨0xe70000,3,[]⟩,
+⟨0xe739ce,7,[(0xe7000e,6),(0xe7380e,7),(0xe701ce,7),(0xc6000c,4),(0xe70000,4)]⟩,
+⟨0xb5ad60,7,[(0xb58160,7),(0x300060,4),(0x318000,4),(0xa50000,4),(0x318060,5)]⟩,
+⟨0x14a0,3,[]⟩,
+⟨0x6b5ad,7,[(0x6b40d,7),(0x681ad,7),(0xa5,4),(0x14a0,4),(0x28005,4)]⟩,
+⟨0xd0340d,4,[]⟩,
+⟨0xd6800d,4,[]⟩,
+⟨0xd6b400,4,[]⟩,
+⟨0x7380e0,4,[]⟩,
+⟨0xd001ad,4,[]⟩,
+⟨0xe701c0,4,[]⟩,
+⟨0xe73800,4,[]⟩,
+⟨0xc6300c,4,[]⟩,
+⟨0x5014a5,4,[]⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem connected : linked [] table=true := by decide +kernel
+end Compact414102
+
+namespace Compact414102
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part0Size7 : (((table.drop 0).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414102
+
+namespace Compact414102
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part7Size7 : (((table.drop 7).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414102
+
+namespace Compact414102
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part14Size7 : (((table.drop 14).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414102
+
+namespace Compact414102
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part21Size7 : (((table.drop 21).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414102
+
+namespace Compact414102
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part28Size7 : (((table.drop 28).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414102
+
+namespace Compact414102
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part35Size7 : (((table.drop 35).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414102
+
+namespace Compact414102
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part42Size7 : (((table.drop 42).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414102
+
+namespace Compact414102
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part49Size7 : (((table.drop 49).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact414102
+
+namespace Compact414102
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part56Size3 : (((table.drop 56).take 3).all (nodeOK domain))=true := by decide +kernel
+end Compact414102
+
+namespace Compact414102
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem allVerified : table.all (nodeOK domain)=true := by
+  have h59 : (table.drop 59).all (nodeOK domain)=true := by decide +kernel
+  have h56:=all_next table (nodeOK domain) 56 3 part56Size3 h59
+  have h49:=all_next table (nodeOK domain) 49 7 part49Size7 h56
+  have h42:=all_next table (nodeOK domain) 42 7 part42Size7 h49
+  have h35:=all_next table (nodeOK domain) 35 7 part35Size7 h42
+  have h28:=all_next table (nodeOK domain) 28 7 part28Size7 h35
+  have h21:=all_next table (nodeOK domain) 21 7 part21Size7 h28
+  have h14:=all_next table (nodeOK domain) 14 7 part14Size7 h21
+  have h7:=all_next table (nodeOK domain) 7 7 part7Size7 h14
+  have h0:=all_next table (nodeOK domain) 0 7 part0Size7 h7
+  simpa only [List.drop_zero] using h0
+theorem verifiedAt (j : Nat) (h : j<table.length) : SubRefute domain (table[j].mask) (table[j].budget) 1 :=
+  derive domain table [] (by simp) connected allVerified _ (List.getElem_mem h)
+end Compact414102
+namespace LaneObligation414102
+open Lanes
+theorem valid22 : SubRefute basis 16220655 9 1 := Compact414102.verifiedAt 22 (by decide +kernel)
+theorem valid35 : SubRefute basis 16235535 9 1 := Compact414102.verifiedAt 35 (by decide +kernel)
+theorem valid29 : SubRefute basis 14070797 7 1 := Compact414102.verifiedAt 29 (by decide +kernel)
+theorem valid38 : SubRefute basis 16236000 8 1 := Compact414102.verifiedAt 38 (by decide +kernel)
+theorem valid41 : SubRefute basis 15744495 8 1 := Compact414102.verifiedAt 41 (by decide +kernel)
+theorem valid43 : SubRefute basis 14071213 8 1 := Compact414102.verifiedAt 43 (by decide +kernel)
+theorem valid0 : SubRefute basis 7340263 5 1 := Compact414102.verifiedAt 0 (by decide +kernel)
+theorem valid36 : SubRefute basis 7347424 5 1 := Compact414102.verifiedAt 36 (by decide +kernel)
+theorem valid1 : SubRefute basis 7569415 5 1 := Compact414102.verifiedAt 1 (by decide +kernel)
+theorem valid30 : SubRefute basis 7576576 5 1 := Compact414102.verifiedAt 30 (by decide +kernel)
+theorem valid2 : SubRefute basis 15138830 5 1 := Compact414102.verifiedAt 2 (by decide +kernel)
+theorem valid3 : SubRefute basis 14057901 6 1 := Compact414102.verifiedAt 3 (by decide +kernel)
+theorem valid4 : SubRefute basis 16220640 6 1 := Compact414102.verifiedAt 4 (by decide +kernel)
+theorem valid5 : SubRefute basis 16220175 6 1 := Compact414102.verifiedAt 5 (by decide +kernel)
+theorem valid31 : SubRefute basis 16235520 6 1 := Compact414102.verifiedAt 31 (by decide +kernel)
+theorem valid6 : SubRefute basis 7569639 6 1 := Compact414102.verifiedAt 6 (by decide +kernel)
+theorem valid37 : SubRefute basis 7576800 6 1 := Compact414102.verifiedAt 37 (by decide +kernel)
+theorem valid42 : SubRefute basis 14071200 6 1 := Compact414102.verifiedAt 42 (by decide +kernel)
+theorem valid39 : SubRefute basis 13645229 6 1 := Compact414102.verifiedAt 39 (by decide +kernel)
+theorem valid32 : SubRefute basis 15153166 6 1 := Compact414102.verifiedAt 32 (by decide +kernel)
+theorem valid40 : SubRefute basis 7347431 6 1 := Compact414102.verifiedAt 40 (by decide +kernel)
+theorem valid33 : SubRefute basis 7576583 6 1 := Compact414102.verifiedAt 33 (by decide +kernel)
+theorem valid7 : SubRefute basis 15139278 6 1 := Compact414102.verifiedAt 7 (by decide +kernel)
+theorem valid8 : SubRefute basis 15729135 6 1 := Compact414102.verifiedAt 8 (by decide +kernel)
+theorem valid25 : SubRefute basis 439309 6 1 := Compact414102.verifiedAt 25 (by decide +kernel)
+theorem valid14 : SubRefute basis 426413 6 1 := Compact414102.verifiedAt 14 (by decide +kernel)
+theorem valid20 : SubRefute basis 11895136 6 1 := Compact414102.verifiedAt 20 (by decide +kernel)
+theorem valid44 : SubRefute basis 7576807 7 1 := Compact414102.verifiedAt 44 (by decide +kernel)
+theorem valid46 : SubRefute basis 15153614 7 1 := Compact414102.verifiedAt 46 (by decide +kernel)
+theorem valid47 : SubRefute basis 11906400 7 1 := Compact414102.verifiedAt 47 (by decide +kernel)
+theorem valid49 : SubRefute basis 439725 7 1 := Compact414102.verifiedAt 49 (by decide +kernel)
+theorem valid50 : SubRefute basis 13644813 4 1 := Compact414102.verifiedAt 50 (by decide +kernel)
+theorem valid51 : SubRefute basis 14057485 4 1 := Compact414102.verifiedAt 51 (by decide +kernel)
+theorem valid52 : SubRefute basis 14070784 4 1 := Compact414102.verifiedAt 52 (by decide +kernel)
+theorem valid53 : SubRefute basis 7569632 4 1 := Compact414102.verifiedAt 53 (by decide +kernel)
+theorem valid54 : SubRefute basis 13631917 4 1 := Compact414102.verifiedAt 54 (by decide +kernel)
+theorem valid55 : SubRefute basis 15139264 4 1 := Compact414102.verifiedAt 55 (by decide +kernel)
+theorem valid56 : SubRefute basis 15153152 4 1 := Compact414102.verifiedAt 56 (by decide +kernel)
+theorem valid57 : SubRefute basis 12988428 4 1 := Compact414102.verifiedAt 57 (by decide +kernel)
+theorem valid58 : SubRefute basis 5248165 4 1 := Compact414102.verifiedAt 58 (by decide +kernel)
+end LaneObligation414102
+
+namespace LaneObligation414102
+open Lanes
+def cuts59 : List (Nat×Nat) := [(0xf781ef,10),(0xf7bc0f,10),(0xd6b40d,8),(0xf7bde0,9),(0xf03def,9),(0xd6b5ad,9),(0x7000e7,6),(0x701ce0,6),(0x738007,6),(0x739c00,6),(0xe7000e,6),(0xd681ad,7),(0xf781e0,7),(0xf7800f,7),(0xf7bc00,7),(0x7380e7,7),(0x739ce0,7),(0xd6b5a0,7),(0xd035ad,7),(0xe7380e,7),(0x701ce7,7),(0x739c07,7),(0xe701ce,7),(0xf001ef,7),(0x6b40d,7),(0x681ad,7),(0xb58160,7),(0x739ce7,8),(0xe739ce,8),(0xb5ad60,8),(0x6b5ad,8),(0xd0340d,5),(0xd6800d,5),(0xd6b400,5),(0x7380e0,5),(0xd001ad,5),(0xe701c0,5),(0xe73800,5),(0xc6300c,5),(0x5014a5,5)]
+def input59 := mkInpw basis 16236015 2406438 cuts59
+abbrev rejects59 (s : St) := !noptF 16236015 2406438 13829577 (1073741823*2^0+1073741823*2^30+1073741823*2^60+511*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) 10 1 s.ls s.pz s.ws
+abbrev roots59 : List St := (input59.sublists.filter (okRoot (1073741823*2^0+1073741823*2^30+1073741823*2^60+511*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (562440224*2^0+613566753*2^30+596523236*2^60+596523235*2^90+596523235*2^120+579479779*2^150+630610274*2^180+630610277*2^210) 10)).map
+    (fun l=>⟨0,Nat.sub (562440224*2^0+613566753*2^30+596523236*2^60+596523235*2^90+596523235*2^120+579479779*2^150+630610274*2^180+630610277*2^210) (sumC l),l⟩)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem config59 : checkNode basis 16236015 2406438 13829577 (1073741823*2^0+1073741823*2^30+1073741823*2^60+511*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (562440224*2^0+613566753*2^30+596523236*2^60+596523235*2^90+596523235*2^120+579479779*2^150+630610274*2^180+630610277*2^210) 10 cuts59 input59=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem dead59 : roots59.all rejects59=true := by decide +kernel
+theorem valid59 : SubRefute basis 16236015 10 1 := prove_submat basis config59 (ball_cons valid22 (ball_cons valid35 (ball_cons valid29 (ball_cons valid38 (ball_cons valid41 (ball_cons valid43 (ball_cons valid0 (ball_cons valid36 (ball_cons valid1 (ball_cons valid30 (ball_cons valid2 (ball_cons valid3 (ball_cons valid4 (ball_cons valid5 (ball_cons valid31 (ball_cons valid6 (ball_cons valid37 (ball_cons valid42 (ball_cons valid39 (ball_cons valid32 (ball_cons valid40 (ball_cons valid33 (ball_cons valid7 (ball_cons valid8 (ball_cons valid25 (ball_cons valid14 (ball_cons valid20 (ball_cons valid44 (ball_cons valid46 (ball_cons valid47 (ball_cons valid49 (ball_cons valid50 (ball_cons valid51 (ball_cons valid52 (ball_cons valid53 (ball_cons valid54 (ball_cons valid55 (ball_cons valid56 (ball_cons valid57 (ball_cons valid58 (ball_nil))))))))))))))))))))))))))))))))))))))))) dead59
+end LaneObligation414102
+
+namespace LaneObligation4041
+theorem valid120 : Lanes.SubRefute basis 33554431 11 1 := LaneObligation4041.Faces.fromFaces LaneObligation414135.valid78 LaneObligation414132.valid40 LaneObligation414102.valid59
+end LaneObligation4041
+
+namespace LaneObligation410505
+open Lanes
+def basis : Domain := ⟨30,372045878,[33588257, 67176514, 134353028, 268706056, 537412112, 31, 992, 31744, 1015808]⟩
+end LaneObligation410505
+
+namespace LaneObligation410500
+open Lanes
+def basis : Domain := ⟨30,372045878,[33588257, 67176514, 134353028, 268706056, 31, 992, 31744, 1015808]⟩
+end LaneObligation410500
+
+namespace LaneObligation4005.Faces
+open Lanes
+abbrev base := LaneObligation4005.basis
+def cell : Nat := 1041235967
+def goal : Nat := 369948726
+def opposite : Nat := 671287241
+def flags : Nat := 2^154-1
+def inputs := mkInpw base cell goal []
+def liveRoots : List St := (inputs.sublists.filter (okRoot flags 0 0 11)).map (fun l=>⟨0,0-sumC l,l⟩)
+def state (j : Fin 6) : St := liveRoots.getD j.val ⟨0,0,[]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem correct : checkNode base cell goal opposite flags 0 0 11 [] inputs=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem count : liveRoots.length=6 := by decide +kernel
+def fits5 (s : St) : Prop :=
+    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 503823855 (avM LaneObligation410505.basis 503823855) (w &&& 503823855)) ∧
+    1≤((s.ws.map W.tt).toFinset.filter (fun w=>isFlatOn 503823855 w=true)).card
+theorem byFace5 (s : St) (ok : fits5 s) (h : SubRefute LaneObligation410505.basis 503823855 10 1) :
+    RootProof cell goal opposite flags 0 11 1 s := by
+  left
+  exact impossibleOnFace LaneObligation410505.basis cell goal 503823855 11 1 1 s (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) ok.1 ok.2 h
+def fits0 (s : St) : Prop :=
+    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 906882939 (avM LaneObligation410500.basis 906882939) (w &&& 906882939)) ∧
+    1≤((s.ws.map W.tt).toFinset.filter (fun w=>isFlatOn 906882939 w=true)).card
+theorem byFace0 (s : St) (ok : fits0 s) (h : SubRefute LaneObligation410500.basis 906882939 10 1) :
+    RootProof cell goal opposite flags 0 11 1 s := by
+  left
+  exact impossibleOnFace LaneObligation410500.basis cell goal 906882939 11 1 1 s (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) ok.1 ok.2 h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem covers : ∀k : Fin 6,fits5 (state k) ∨ fits0 (state k) := by
+  unfold fits5 fits0 inAvailM
+  decide +kernel
+theorem fromFaces
+    (h5 : SubRefute LaneObligation410505.basis 503823855 10 1)
+    (h0 : SubRefute LaneObligation410500.basis 906882939 10 1)
+    : SubRefute base cell 11 1 := by
+  apply proveFromStocks base correct (by simp)
+  change ∀s∈liveRoots,RootProof cell goal opposite flags 0 11 1 s
+  intro s hs
+  obtain ⟨j,hj,eq⟩:=List.getElem_of_mem hs
+  let k : Fin 6 := ⟨j,by rw [count] at hj;exact hj⟩
+  have same : state k=s := by change liveRoots.getD j _=s;rw [List.getD_eq_getElem _ _ hj,eq]
+  rw [←same]
+  rcases covers k with case5|case0
+  · exact byFace5 _ case5 h5
+  · exact byFace0 _ case0 h0
+end LaneObligation4005.Faces
+
+namespace Compact410505
+open Lanes Lanes.Certificate
+abbrev domain := LaneObligation410505.basis
 def table : List Entry := [
 ⟨0xa000005,3,[]⟩,
 ⟨0xa001400,3,[]⟩,
@@ -6113,36 +6498,9 @@ def table : List Entry := [
 ⟨0xe001c00,4,[]⟩,
 ⟨0x1c00000e,4,[]⟩,
 ⟨0x1e003def,9,[(0x1a00340d,7),(0x1a0035ad,8),(0x16002d6b,8),(0x1e003c0f,8),(0xa001405,5),(0x1800018c,5),(0x1800300c,5),(0x1a003400,5),(0xe000007,5),(0xe001c00,5),(0x1c00000e,5),(0xa000005,4)]⟩,
-⟨0x22000011,3,[]⟩,
-⟨0x22004400,3,[]⟩,
-⟨0x30000018,3,[]⟩,
-⟨0x22004411,4,[]⟩,
-⟨0x30006018,4,[]⟩,
-⟨0x32006419,6,[(0x22000011,4),(0x22004400,4),(0x30000018,4),(0x22004411,5),(0x30006018,5)]⟩,
-⟨0x32006739,7,[(0x32006419,7),(0x22000011,4),(0x22004400,4),(0x30000018,4),(0x22004411,5)]⟩,
-⟨0x36006c1b,7,[(0x32006419,7),(0x22000011,4),(0x22004400,4),(0x30000018,4),(0x22004411,5)]⟩,
-⟨0x30000318,4,[]⟩,
-⟨0x26000013,4,[]⟩,
-⟨0x26004c00,4,[]⟩,
-⟨0x32006400,4,[]⟩,
-⟨0x3400001a,4,[]⟩,
-⟨0x36006f7b,9,[(0x32006419,7),(0x32006739,8),(0x16002d6b,8),(0x36006c1b,8),(0x22004411,5),(0x30000318,5),(0x30006018,5),(0x26000013,5),(0x26004c00,5),(0x32006400,5),(0x3400001a,5),(0x22000011,4)]⟩,
 ⟨0x4010040,1,[]⟩,
 ⟨0x6018003,3,[]⟩,
 ⟨0x1605816b,7,[(0x1600016b,6),(0x4010040,2),(0x10000108,2),(0x6000063,4),(0x6018003,4)]⟩,
-⟨0x22088011,4,[]⟩,
-⟨0x24090012,4,[]⟩,
-⟨0x24090240,4,[]⟩,
-⟨0x300c0018,4,[]⟩,
-⟨0x26098000,4,[]⟩,
-⟨0x340d0000,4,[]⟩,
-⟨0x24090000,3,[]⟩,
-⟨0x360d837b,9,[(0x1605816b,8),(0x22088011,5),(0x24090012,5),(0x24090240,5),(0x30000318,5),(0x300c0018,5),(0x26000013,5),(0x26098000,5),(0x3400001a,5),(0x340d0000,5),(0x22000011,4),(0x24090000,4)]⟩,
-⟨0x320ce419,7,[(0x32006419,7),(0x22000011,4),(0x22004400,4),(0x30000018,4),(0x22004411,5)]⟩,
-⟨0x2208c400,4,[]⟩,
-⟨0x24094800,4,[]⟩,
-⟨0x360dec1b,9,[(0x32006419,7),(0x320ce419,8),(0x36006c1b,8),(0x22004411,5),(0x22088011,5),(0x2208c400,5),(0x24090012,5),(0x24094800,5),(0x30006018,5),(0x300c0018,5),(0x26000013,5),(0x26004c00,5)]⟩,
-⟨0x3a00741d,7,[(0x1a00340d,7),(0x32006419,7),(0xa000005,4),(0xa001400,4),(0x1800000c,4)]⟩,
 ⟨0xe0000e7,5,[]⟩,
 ⟨0xe038007,5,[]⟩,
 ⟨0x1c07000e,5,[]⟩,
@@ -6150,11 +6508,6 @@ def table : List Entry := [
 ⟨0x1a0001ad,5,[]⟩,
 ⟨0x1e0781ef,8,[(0x1605816b,8),(0x1800018c,5),(0xe000007,5),(0x1c00000e,5),(0xa000005,4),(0x1800000c,4),(0x1600016b,6),(0xe0000e7,6),(0xe038007,6),(0x1c07000e,6),(0x1c0001ce,6),(0x1a0001ad,6)]⟩,
 ⟨0x1e07bc0f,8,[(0x1a00340d,7),(0x1e003c0f,8),(0xa001405,5),(0x1800300c,5),(0x1a003400,5),(0xe000007,5),(0xe001c00,5),(0x1c00000e,5),(0xa000005,4),(0xa001400,4),(0x1800000c,4),(0xe038007,6)]⟩,
-⟨0x2609cc00,5,[]⟩,
-⟨0x26004e60,5,[]⟩,
-⟨0x32006720,5,[]⟩,
-⟨0x360def60,8,[(0x2208c400,5),(0x24090240,5),(0x24094800,5),(0x26004c00,5),(0x26098000,5),(0x32006400,5),(0x340d0000,5),(0x22004400,4),(0x24090000,4),(0x2609cc00,6),(0x26004e60,6),(0x32006720,6)]⟩,
-⟨0x3a0ef41d,8,[(0x1a00340d,7),(0x32006419,7),(0x320ce419,8),(0x3a00741d,8),(0xa001405,5),(0x22004411,5),(0x1800300c,5),(0x22088011,5),(0x2208c400,5),(0x30006018,5),(0x300c0018,5),(0x1a003400,5)]⟩,
 ⟨0xe001ce0,5,[]⟩,
 ⟨0xe039c00,5,[]⟩,
 ⟨0x1a0035a0,5,[]⟩,
@@ -6166,11 +6519,6 @@ def table : List Entry := [
 ⟨0x1e003de0,6,[(0xa001400,4),(0x1a003400,5),(0xe001c00,5),(0xe001ce0,6),(0x1a0035a0,6)]⟩,
 ⟨0x1e07bc00,6,[(0xa001400,4),(0x1a003400,5),(0xe001c00,5),(0xe039c00,6),(0x6018c00,4)]⟩,
 ⟨0x1e07bde0,8,[(0x1a003400,5),(0xe001c00,5),(0xa001400,4),(0xe001ce0,6),(0xe039c00,6),(0x1a0035a0,6),(0xe039ce0,7),(0x1605ad60,7),(0x1e003de0,7),(0x1e07bc00,7),(0x6000c60,4),(0x6018c00,4)]⟩,
-⟨0x3a0077bd,8,[(0x1a00340d,7),(0x32006419,7),(0x1a0035ad,8),(0x32006739,8),(0x3a00741d,8),(0xa001405,5),(0x22004411,5),(0x1800018c,5),(0x1800300c,5),(0x30000318,5),(0x30006018,5),(0x1a003400,5)]⟩,
-⟨0x32000339,5,[]⟩,
-⟨0x2a0a8015,5,[]⟩,
-⟨0x380e001c,5,[]⟩,
-⟨0x3a0e83bd,8,[(0x1800018c,5),(0x22088011,5),(0x30000318,5),(0x300c0018,5),(0xa000005,4),(0x1800000c,4),(0x22000011,4),(0x30000018,4),(0x32000339,6),(0x1a0001ad,6),(0x2a0a8015,6),(0x380e001c,6)]⟩,
 ⟨0x1405000a,3,[]⟩,
 ⟨0x1605800b,4,[]⟩,
 ⟨0x1605ac0b,6,[(0x2000401,2),(0x6018003,4),(0x6018c00,4),(0x1405000a,4),(0x1605800b,5)]⟩,
@@ -6193,169 +6541,748 @@ def table : List Entry := [
 ⟨0x5816b,5,[(0x63,3),(0x18003,3),(0x5000a,3),(0x18063,4),(0x5800b,4)]⟩,
 ⟨0x5ad6b,7,[(0x5ad60,6),(0x5ac0b,6),(0x2d6b,6),(0x5816b,6),(0x63,3),(0xc60,3),(0x2520,3),(0x18003,3),(0x18c00,3),(0x5000a,3),(0x4a520,4),(0x5280a,4)]⟩,
 ⟨0x1605ad6b,8,[(0x1605816b,8),(0x16002d6b,8),(0x1600016b,6),(0x1605ad60,7),(0x1605ac0b,7),(0x5ad6b,8),(0x6000063,4),(0x6000c60,4),(0x6018003,4),(0x6018c00,4),(0x12002520,4),(0x1405000a,4)]⟩,
-⟨0x320ce739,8,[(0x32006419,7),(0x32006739,8),(0x320ce419,8),(0x22004411,5),(0x22088011,5),(0x2208c400,5),(0x30000318,5),(0x30006018,5),(0x300c0018,5),(0x32006400,5),(0x22000011,4),(0x22004400,4)]⟩,
-⟨0x3e007c1f,8,[(0x1a00340d,7),(0x32006419,7),(0x1e003c0f,8),(0x36006c1b,8),(0x3a00741d,8),(0xa001405,5),(0x22004411,5),(0x1800300c,5),(0x30006018,5),(0x1a003400,5),(0xe000007,5),(0xe001c00,5)]⟩,
-⟨0x360def7b,9,[(0x36006f7b,10),(0x360d837b,10),(0x360dec1b,10),(0x32006419,7),(0x32006739,8),(0x1605816b,8),(0x16002d6b,8),(0x320ce419,8),(0x36006c1b,8),(0x360def60,9),(0x1605ad6b,9),(0x320ce739,9)]⟩,
-⟨0x1e07bdef,9,[(0x1e003def,10),(0x1a00340d,7),(0x1a0035ad,8),(0x1605816b,8),(0x16002d6b,8),(0x1e003c0f,8),(0x1e0781ef,9),(0x1e07bc0f,9),(0x1e07bde0,9),(0x1605ad6b,9),(0x1600016b,6),(0xe0000e7,6)]⟩,
-⟨0x26098013,5,[]⟩,
-⟨0x340d001a,5,[]⟩,
-⟨0x26000273,5,[]⟩,
-⟨0x3400035a,5,[]⟩,
-⟨0x3e0f83ff,9,[(0x360d837b,10),(0x1605816b,8),(0x1e0781ef,9),(0x3a0e83bd,9),(0x26098013,6),(0x340d001a,6),(0x1600016b,6),(0xe0000e7,6),(0xe038007,6),(0x1c07000e,6),(0x26000273,6),(0x3400035a,6)]⟩,
-⟨0x3e0ffc1f,9,[(0x360dec1b,10),(0x1a00340d,7),(0x32006419,7),(0x320ce419,8),(0x1e003c0f,8),(0x36006c1b,8),(0x3a00741d,8),(0x1e07bc0f,9),(0x3a0ef41d,9),(0x3e007c1f,9),(0x26098013,6),(0x2609cc00,6)]⟩,
-⟨0x3a0ef7bd,9,[(0x1a00340d,7),(0x32006419,7),(0x1a0035ad,8),(0x32006739,8),(0x320ce419,8),(0x3a00741d,8),(0x3a0ef41d,9),(0x3a0077bd,9),(0x3a0e83bd,9),(0x320ce739,9),(0x1a0035a0,6),(0x32006720,6)]⟩,
-⟨0x340d0340,5,[]⟩,
-⟨0x26098260,5,[]⟩,
-⟨0x2a0ad400,5,[]⟩,
-⟨0x320ce400,5,[]⟩,
-⟨0x3e0fffe0,9,[(0x360def60,9),(0x1e07bde0,9),(0x2609cc00,6),(0xe001ce0,6),(0xe039c00,6),(0x1a0035a0,6),(0x26004e60,6),(0x32006720,6),(0x340d0340,6),(0x26098260,6),(0x2a0ad400,6),(0x320ce400,6)]⟩,
-⟨0x3e007fff,9,[(0x1e003def,10),(0x36006f7b,10),(0x1a00340d,7),(0x32006419,7),(0x1a0035ad,8),(0x32006739,8),(0x16002d6b,8),(0x1e003c0f,8),(0x36006c1b,8),(0x3a00741d,8),(0x3a0077bd,9),(0x3e007c1f,9)]⟩,
-⟨0x340d035a,6,[]⟩,
-⟨0x26098273,6,[(0x22000011,4),(0x24090000,4),(0x22088011,5),(0x24090012,5),(0x24090240,5)]⟩,
-⟨0x2609ce60,6,[(0x22004400,4),(0x24090000,4),(0x2208c400,5),(0x24090240,5),(0x24094800,5)]⟩,
-⟨0x2609cc13,6,[(0x22000011,4),(0x22004400,4),(0x24090000,4),(0x22004411,5),(0x22088011,5)]⟩,
-⟨0x3600037b,6,[(0x22000011,4),(0x30000018,4),(0x30000318,5),(0x26000013,5),(0x3400001a,5)]⟩,
+⟨0xe001c07,5,[]⟩,
+⟨0x1c00380e,5,[]⟩,
+⟨0x1800318c,5,[]⟩,
 ⟨0x1c0701ce,6,[(0x1800000c,4),(0x1800018c,5),(0x1c00000e,5),(0x1c07000e,6),(0x1c0001ce,6)]⟩,
 ⟨0x1e0001ef,6,[(0xa000005,4),(0x1800000c,4),(0x1800018c,5),(0xe000007,5),(0x1c00000e,5)]⟩,
 ⟨0xe001ce7,6,[(0xa000005,4),(0xa001400,4),(0xa001405,5),(0xe000007,5),(0xe001c00,5)]⟩,
-⟨0x26004e73,6,[(0x22000011,4),(0x22004400,4),(0x22004411,5),(0x26000013,5),(0x26004c00,5)]⟩]
+⟨0xe039c07,6,[(0xa000005,4),(0xa001400,4),(0xa001405,5),(0xe000007,5),(0xe001c00,5)]⟩,
+⟨0xe0380e7,6,[(0xa000005,4),(0xe000007,5),(0xe0000e7,6),(0xe038007,6),(0x4010040,2)]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem connected : linked [] table=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
+end Compact410505
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact410505
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part0Size7 : (((table.drop 0).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
+end Compact410505
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact410505
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part7Size7 : (((table.drop 7).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
+end Compact410505
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact410505
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part14Size7 : (((table.drop 14).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
+end Compact410505
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact410505
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part21Size7 : (((table.drop 21).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
+end Compact410505
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact410505
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part28Size7 : (((table.drop 28).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
+end Compact410505
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact410505
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part35Size7 : (((table.drop 35).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
+end Compact410505
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact410505
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part42Size7 : (((table.drop 42).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
+end Compact410505
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact410505
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part49Size7 : (((table.drop 49).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
+end Compact410505
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact410505
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part56Size7 : (((table.drop 56).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
+end Compact410505
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact410505
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part63Size7 : (((table.drop 63).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
+end Compact410505
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact410505
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem part70Size7 : (((table.drop 70).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
+theorem part70Size1 : (((table.drop 70).take 1).all (nodeOK domain))=true := by decide +kernel
+end Compact410505
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part77Size7 : (((table.drop 77).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part84Size7 : (((table.drop 84).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part91Size7 : (((table.drop 91).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part98Size7 : (((table.drop 98).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part105Size7 : (((table.drop 105).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part112Size7 : (((table.drop 112).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part119Size7 : (((table.drop 119).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact410505
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem allVerified : table.all (nodeOK domain)=true := by
-  have h126 : (table.drop 126).all (nodeOK domain)=true := by decide +kernel
+  have h71 : (table.drop 71).all (nodeOK domain)=true := by decide +kernel
+  have h70:=all_next table (nodeOK domain) 70 1 part70Size1 h71
+  have h63:=all_next table (nodeOK domain) 63 7 part63Size7 h70
+  have h56:=all_next table (nodeOK domain) 56 7 part56Size7 h63
+  have h49:=all_next table (nodeOK domain) 49 7 part49Size7 h56
+  have h42:=all_next table (nodeOK domain) 42 7 part42Size7 h49
+  have h35:=all_next table (nodeOK domain) 35 7 part35Size7 h42
+  have h28:=all_next table (nodeOK domain) 28 7 part28Size7 h35
+  have h21:=all_next table (nodeOK domain) 21 7 part21Size7 h28
+  have h14:=all_next table (nodeOK domain) 14 7 part14Size7 h21
+  have h7:=all_next table (nodeOK domain) 7 7 part7Size7 h14
+  have h0:=all_next table (nodeOK domain) 0 7 part0Size7 h7
+  simpa only [List.drop_zero] using h0
+theorem verifiedAt (j : Nat) (h : j<table.length) : SubRefute domain (table[j].mask) (table[j].budget) 1 :=
+  derive domain table [] (by simp) connected allVerified _ (List.getElem_mem h)
+end Compact410505
+namespace LaneObligation410505
+open Lanes
+theorem valid19 : SubRefute basis 503332335 9 1 := Compact410505.verifiedAt 19 (by decide +kernel)
+theorem valid5 : SubRefute basis 436220941 6 1 := Compact410505.verifiedAt 5 (by decide +kernel)
+theorem valid6 : SubRefute basis 436221357 7 1 := Compact410505.verifiedAt 6 (by decide +kernel)
+theorem valid22 : SubRefute basis 369459563 7 1 := Compact410505.verifiedAt 22 (by decide +kernel)
+theorem valid12 : SubRefute basis 369110379 7 1 := Compact410505.verifiedAt 12 (by decide +kernel)
+theorem valid13 : SubRefute basis 503331855 7 1 := Compact410505.verifiedAt 13 (by decide +kernel)
+theorem valid28 : SubRefute basis 503808495 8 1 := Compact410505.verifiedAt 28 (by decide +kernel)
+theorem valid29 : SubRefute basis 503823375 8 1 := Compact410505.verifiedAt 29 (by decide +kernel)
+theorem valid40 : SubRefute basis 503823840 8 1 := Compact410505.verifiedAt 40 (by decide +kernel)
+theorem valid62 : SubRefute basis 369470827 8 1 := Compact410505.verifiedAt 62 (by decide +kernel)
+theorem valid7 : SubRefute basis 369099115 5 1 := Compact410505.verifiedAt 7 (by decide +kernel)
+theorem valid23 : SubRefute basis 234881255 5 1 := Compact410505.verifiedAt 23 (by decide +kernel)
+theorem valid30 : SubRefute basis 234888416 5 1 := Compact410505.verifiedAt 30 (by decide +kernel)
+theorem valid24 : SubRefute basis 235110407 5 1 := Compact410505.verifiedAt 24 (by decide +kernel)
+theorem valid31 : SubRefute basis 235117568 5 1 := Compact410505.verifiedAt 31 (by decide +kernel)
+theorem valid32 : SubRefute basis 436221344 5 1 := Compact410505.verifiedAt 32 (by decide +kernel)
+theorem valid25 : SubRefute basis 470220814 5 1 := Compact410505.verifiedAt 25 (by decide +kernel)
+theorem valid63 : SubRefute basis 234888199 5 1 := Compact410505.verifiedAt 63 (by decide +kernel)
+theorem valid26 : SubRefute basis 469762510 5 1 := Compact410505.verifiedAt 26 (by decide +kernel)
+theorem valid27 : SubRefute basis 436208045 5 1 := Compact410505.verifiedAt 27 (by decide +kernel)
+theorem valid64 : SubRefute basis 469776398 5 1 := Compact410505.verifiedAt 64 (by decide +kernel)
+theorem valid65 : SubRefute basis 402665868 5 1 := Compact410505.verifiedAt 65 (by decide +kernel)
+theorem valid3 : SubRefute basis 167777285 4 1 := Compact410505.verifiedAt 3 (by decide +kernel)
+theorem valid14 : SubRefute basis 402653580 4 1 := Compact410505.verifiedAt 14 (by decide +kernel)
+theorem valid4 : SubRefute basis 402665484 4 1 := Compact410505.verifiedAt 4 (by decide +kernel)
+theorem valid15 : SubRefute basis 436220928 4 1 := Compact410505.verifiedAt 15 (by decide +kernel)
+theorem valid16 : SubRefute basis 234881031 4 1 := Compact410505.verifiedAt 16 (by decide +kernel)
+theorem valid17 : SubRefute basis 234888192 4 1 := Compact410505.verifiedAt 17 (by decide +kernel)
+theorem valid18 : SubRefute basis 469762062 4 1 := Compact410505.verifiedAt 18 (by decide +kernel)
+theorem valid0 : SubRefute basis 167772165 3 1 := Compact410505.verifiedAt 0 (by decide +kernel)
+theorem valid1 : SubRefute basis 167777280 3 1 := Compact410505.verifiedAt 1 (by decide +kernel)
+theorem valid2 : SubRefute basis 402653196 3 1 := Compact410505.verifiedAt 2 (by decide +kernel)
+theorem valid66 : SubRefute basis 470221262 6 1 := Compact410505.verifiedAt 66 (by decide +kernel)
+theorem valid67 : SubRefute basis 503316975 6 1 := Compact410505.verifiedAt 67 (by decide +kernel)
+theorem valid68 : SubRefute basis 234888423 6 1 := Compact410505.verifiedAt 68 (by decide +kernel)
+theorem valid69 : SubRefute basis 235117575 6 1 := Compact410505.verifiedAt 69 (by decide +kernel)
+theorem valid70 : SubRefute basis 235110631 6 1 := Compact410505.verifiedAt 70 (by decide +kernel)
+theorem valid33 : SubRefute basis 235117792 6 1 := Compact410505.verifiedAt 33 (by decide +kernel)
+theorem valid37 : SubRefute basis 369470816 6 1 := Compact410505.verifiedAt 37 (by decide +kernel)
+theorem valid43 : SubRefute basis 369470475 6 1 := Compact410505.verifiedAt 43 (by decide +kernel)
+end LaneObligation410505
+
+namespace LaneObligation410505
+open Lanes
+def cuts71 : List (Nat×Nat) := [(0x1e003def,10),(0x1a00340d,7),(0x1a0035ad,8),(0x1605816b,8),(0x16002d6b,8),(0x1e003c0f,8),(0x1e0781ef,9),(0x1e07bc0f,9),(0x1e07bde0,9),(0x1605ad6b,9),(0x1600016b,6),(0xe0000e7,6),(0xe001ce0,6),(0xe038007,6),(0xe039c00,6),(0x1a0035a0,6),(0x1c07000e,6),(0xe001c07,6),(0x1c0001ce,6),(0x1a0001ad,6),(0x1c00380e,6),(0x1800318c,6),(0xa001405,5),(0x1800018c,5),(0x1800300c,5),(0x1a003400,5),(0xe000007,5),(0xe001c00,5),(0x1c00000e,5),(0xa000005,4),(0xa001400,4),(0x1800000c,4),(0x1c0701ce,7),(0x1e0001ef,7),(0xe001ce7,7),(0xe039c07,7),(0xe0380e7,7),(0xe039ce0,7),(0x1605ad60,7),(0x1605ac0b,7)]
+def input71 := mkInpw basis 503823855 369408038 cuts71
+abbrev rejects71 (s : St) := !noptF 503823855 369408038 134415817 (1073741823*2^0+1073741823*2^30+1073741823*2^60+511*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) 10 1 s.ls s.pz s.ws
+abbrev roots71 : List St := (input71.sublists.filter (okRoot (1073741823*2^0+1073741823*2^30+1073741823*2^60+511*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (579479776*2^0+562436194*2^30+613566756*2^60+613566756*2^90+630610212*2^120+647387493*2^150+596523430*2^180+596523235*2^210) 10)).map
+    (fun l=>⟨0,Nat.sub (579479776*2^0+562436194*2^30+613566756*2^60+613566756*2^90+630610212*2^120+647387493*2^150+596523430*2^180+596523235*2^210) (sumC l),l⟩)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem config71 : checkNode basis 503823855 369408038 134415817 (1073741823*2^0+1073741823*2^30+1073741823*2^60+511*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (579479776*2^0+562436194*2^30+613566756*2^60+613566756*2^90+630610212*2^120+647387493*2^150+596523430*2^180+596523235*2^210) 10 cuts71 input71=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem dead71 : roots71.all rejects71=true := by decide +kernel
+theorem valid71 : SubRefute basis 503823855 10 1 := prove_submat basis config71 (ball_cons valid19 (ball_cons valid5 (ball_cons valid6 (ball_cons valid22 (ball_cons valid12 (ball_cons valid13 (ball_cons valid28 (ball_cons valid29 (ball_cons valid40 (ball_cons valid62 (ball_cons valid7 (ball_cons valid23 (ball_cons valid30 (ball_cons valid24 (ball_cons valid31 (ball_cons valid32 (ball_cons valid25 (ball_cons valid63 (ball_cons valid26 (ball_cons valid27 (ball_cons valid64 (ball_cons valid65 (ball_cons valid3 (ball_cons valid14 (ball_cons valid4 (ball_cons valid15 (ball_cons valid16 (ball_cons valid17 (ball_cons valid18 (ball_cons valid0 (ball_cons valid1 (ball_cons valid2 (ball_cons valid66 (ball_cons valid67 (ball_cons valid68 (ball_cons valid69 (ball_cons valid70 (ball_cons valid33 (ball_cons valid37 (ball_cons valid43 (ball_nil))))))))))))))))))))))))))))))))))))))))) dead71
+end LaneObligation410505
+
+namespace Compact410500
+open Lanes Lanes.Certificate
+abbrev domain := LaneObligation410500.basis
+def table : List Entry := [
+⟨0x22000011,3,[]⟩,
+⟨0x22004400,3,[]⟩,
+⟨0x30000018,3,[]⟩,
+⟨0x22004411,4,[]⟩,
+⟨0x32000019,4,[]⟩,
+⟨0x32006419,7,[(0x22000011,4),(0x22004400,4),(0x30000018,4),(0x22004411,5),(0x32000019,5)]⟩,
+⟨0x32000339,6,[]⟩,
+⟨0x26000013,4,[]⟩,
+⟨0x30000318,4,[]⟩,
+⟨0x3400001a,4,[]⟩,
+⟨0x3400035a,5,[]⟩,
+⟨0x26000273,5,[]⟩,
+⟨0x3600001b,5,[]⟩,
+⟨0x22000231,3,[]⟩,
+⟨0x1600016b,5,[]⟩,
+⟨0x3600037b,8,[(0x32000339,7),(0x22000011,4),(0x30000018,4),(0x32000019,5),(0x26000013,5),(0x30000318,5),(0x3400001a,5),(0x3400035a,6),(0x26000273,6),(0x3600001b,6),(0x22000231,4),(0x1600016b,6)]⟩,
+⟨0x30006018,4,[]⟩,
+⟨0x32006400,4,[]⟩,
+⟨0x32006720,5,[]⟩,
+⟨0x30006318,5,[]⟩,
+⟨0x32006739,8,[(0x32006419,8),(0x32000339,7),(0x22000011,4),(0x22004400,4),(0x30000018,4),(0x22004411,5),(0x32000019,5),(0x30006018,5),(0x30000318,5),(0x32006400,5),(0x32006720,6),(0x30006318,6)]⟩,
+⟨0x22088011,4,[]⟩,
+⟨0x2208c400,4,[]⟩,
+⟨0x300c0018,4,[]⟩,
+⟨0x320c8019,5,[]⟩,
+⟨0x320ce419,8,[(0x32006419,8),(0x22000011,4),(0x22004400,4),(0x30000018,4),(0x22004411,5),(0x32000019,5),(0x22088011,5),(0x2208c400,5),(0x30006018,5),(0x300c0018,5),(0x32006400,5),(0x320c8019,6)]⟩,
+⟨0x26004c00,4,[]⟩,
+⟨0x26004c13,5,[]⟩,
+⟨0x36006c1b,8,[(0x32006419,8),(0x22000011,4),(0x22004400,4),(0x30000018,4),(0x22004411,5),(0x32000019,5),(0x30006018,5),(0x26000013,5),(0x26004c00,5),(0x32006400,5),(0x3400001a,5),(0x26004c13,6)]⟩,
+⟨0x36006f7b,9,[(0x32006419,8),(0x3600037b,9),(0x32006739,9),(0x36006c1b,9),(0x32000339,7),(0x22004411,5),(0x32000019,5),(0x30006018,5),(0x26000013,5),(0x26004c00,5),(0x30000318,5),(0x32006400,5)]⟩,
+⟨0x320c8339,7,[(0x32000339,7),(0x22000011,4),(0x30000018,4),(0x32000019,5),(0x22088011,5)]⟩,
+⟨0x24090012,4,[]⟩,
+⟨0x24090240,4,[]⟩,
+⟨0x26098000,4,[]⟩,
+⟨0x360d837b,9,[(0x3600037b,9),(0x32000339,7),(0x320c8339,8),(0x32000019,5),(0x22088011,5),(0x24090012,5),(0x300c0018,5),(0x24090240,5),(0x26000013,5),(0x26098000,5),(0x30000318,5),(0x3400001a,5)]⟩,
+⟨0x24094800,4,[]⟩,
+⟨0x360dec1b,9,[(0x32006419,8),(0x320ce419,9),(0x36006c1b,9),(0x22004411,5),(0x32000019,5),(0x22088011,5),(0x2208c400,5),(0x24090012,5),(0x24094800,5),(0x30006018,5),(0x300c0018,5),(0x26000013,5)]⟩,
+⟨0x320ce739,9,[(0x32006419,8),(0x32006739,9),(0x320ce419,9),(0x32000339,7),(0x320c8339,8),(0x22004411,5),(0x32000019,5),(0x22088011,5),(0x2208c400,5),(0x30006018,5),(0x300c0018,5),(0x30000318,5)]⟩,
+⟨0x360def60,8,[(0x2208c400,5),(0x24094800,5),(0x24090240,5),(0x26004c00,5),(0x26098000,5)]⟩,
+⟨0x26098013,5,[]⟩,
+⟨0x2609cc00,5,[]⟩,
+⟨0x340d001a,5,[]⟩,
+⟨0x340d0340,5,[]⟩,
+⟨0x26004e60,5,[]⟩,
+⟨0x26098260,5,[]⟩,
+⟨0x320ce400,5,[]⟩,
+⟨0x3400681a,5,[]⟩,
+⟨0x340d6800,5,[]⟩,
+⟨0x2208c411,5,[]⟩,
+⟨0x24090252,5,[]⟩,
+⟨0x24094a40,5,[]⟩,
+⟨0x300c0318,5,[]⟩,
+⟨0x24094812,5,[]⟩,
+⟨0x300c6018,5,[]⟩,
+⟨0x36006c00,5,[]⟩,
+⟨0x360d8000,5,[]⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem connected : linked [] table=true := by decide +kernel
+end Compact410500
+
+namespace Compact410500
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part0Size7 : (((table.drop 0).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact410500
+
+namespace Compact410500
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part7Size7 : (((table.drop 7).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact410500
+
+namespace Compact410500
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part14Size7 : (((table.drop 14).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact410500
+
+namespace Compact410500
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part21Size7 : (((table.drop 21).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact410500
+
+namespace Compact410500
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part28Size7 : (((table.drop 28).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact410500
+
+namespace Compact410500
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part35Size7 : (((table.drop 35).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact410500
+
+namespace Compact410500
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part42Size7 : (((table.drop 42).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact410500
+
+namespace Compact410500
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part49Size7 : (((table.drop 49).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact410500
+
+namespace Compact410500
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem allVerified : table.all (nodeOK domain)=true := by
+  have h56 : (table.drop 56).all (nodeOK domain)=true := by decide +kernel
+  have h49:=all_next table (nodeOK domain) 49 7 part49Size7 h56
+  have h42:=all_next table (nodeOK domain) 42 7 part42Size7 h49
+  have h35:=all_next table (nodeOK domain) 35 7 part35Size7 h42
+  have h28:=all_next table (nodeOK domain) 28 7 part28Size7 h35
+  have h21:=all_next table (nodeOK domain) 21 7 part21Size7 h28
+  have h14:=all_next table (nodeOK domain) 14 7 part14Size7 h21
+  have h7:=all_next table (nodeOK domain) 7 7 part7Size7 h14
+  have h0:=all_next table (nodeOK domain) 0 7 part0Size7 h7
+  simpa only [List.drop_zero] using h0
+theorem verifiedAt (j : Nat) (h : j<table.length) : SubRefute domain (table[j].mask) (table[j].budget) 1 :=
+  derive domain table [] (by simp) connected allVerified _ (List.getElem_mem h)
+end Compact410500
+namespace LaneObligation410500
+open Lanes
+theorem valid5 : SubRefute basis 838886425 7 1 := Compact410500.verifiedAt 5 (by decide +kernel)
+theorem valid15 : SubRefute basis 905970555 8 1 := Compact410500.verifiedAt 15 (by decide +kernel)
+theorem valid20 : SubRefute basis 838887225 8 1 := Compact410500.verifiedAt 20 (by decide +kernel)
+theorem valid25 : SubRefute basis 839705625 8 1 := Compact410500.verifiedAt 25 (by decide +kernel)
+theorem valid28 : SubRefute basis 905997339 8 1 := Compact410500.verifiedAt 28 (by decide +kernel)
+theorem valid29 : SubRefute basis 905998203 9 1 := Compact410500.verifiedAt 29 (by decide +kernel)
+theorem valid34 : SubRefute basis 906855291 9 1 := Compact410500.verifiedAt 34 (by decide +kernel)
+theorem valid36 : SubRefute basis 906882075 9 1 := Compact410500.verifiedAt 36 (by decide +kernel)
+theorem valid37 : SubRefute basis 839706425 9 1 := Compact410500.verifiedAt 37 (by decide +kernel)
+theorem valid6 : SubRefute basis 838861625 6 1 := Compact410500.verifiedAt 6 (by decide +kernel)
+theorem valid30 : SubRefute basis 839680825 7 1 := Compact410500.verifiedAt 30 (by decide +kernel)
+theorem valid38 : SubRefute basis 906882912 8 1 := Compact410500.verifiedAt 38 (by decide +kernel)
+theorem valid39 : SubRefute basis 638156819 5 1 := Compact410500.verifiedAt 39 (by decide +kernel)
+theorem valid40 : SubRefute basis 638176256 5 1 := Compact410500.verifiedAt 40 (by decide +kernel)
+theorem valid10 : SubRefute basis 872416090 5 1 := Compact410500.verifiedAt 10 (by decide +kernel)
+theorem valid41 : SubRefute basis 873267226 5 1 := Compact410500.verifiedAt 41 (by decide +kernel)
+theorem valid42 : SubRefute basis 873268032 5 1 := Compact410500.verifiedAt 42 (by decide +kernel)
+theorem valid11 : SubRefute basis 637534835 5 1 := Compact410500.verifiedAt 11 (by decide +kernel)
+theorem valid43 : SubRefute basis 637554272 5 1 := Compact410500.verifiedAt 43 (by decide +kernel)
+theorem valid18 : SubRefute basis 838887200 5 1 := Compact410500.verifiedAt 18 (by decide +kernel)
+theorem valid24 : SubRefute basis 839680025 5 1 := Compact410500.verifiedAt 24 (by decide +kernel)
+theorem valid44 : SubRefute basis 638157408 5 1 := Compact410500.verifiedAt 44 (by decide +kernel)
+theorem valid27 : SubRefute basis 637553683 5 1 := Compact410500.verifiedAt 27 (by decide +kernel)
+theorem valid45 : SubRefute basis 839705600 5 1 := Compact410500.verifiedAt 45 (by decide +kernel)
+theorem valid46 : SubRefute basis 872441882 5 1 := Compact410500.verifiedAt 46 (by decide +kernel)
+theorem valid47 : SubRefute basis 873293824 5 1 := Compact410500.verifiedAt 47 (by decide +kernel)
+theorem valid48 : SubRefute basis 570999825 5 1 := Compact410500.verifiedAt 48 (by decide +kernel)
+theorem valid12 : SubRefute basis 905969691 5 1 := Compact410500.verifiedAt 12 (by decide +kernel)
+theorem valid49 : SubRefute basis 604570194 5 1 := Compact410500.verifiedAt 49 (by decide +kernel)
+theorem valid50 : SubRefute basis 604588608 5 1 := Compact410500.verifiedAt 50 (by decide +kernel)
+theorem valid19 : SubRefute basis 805331736 5 1 := Compact410500.verifiedAt 19 (by decide +kernel)
+theorem valid51 : SubRefute basis 806093592 5 1 := Compact410500.verifiedAt 51 (by decide +kernel)
+theorem valid52 : SubRefute basis 604588050 5 1 := Compact410500.verifiedAt 52 (by decide +kernel)
+theorem valid53 : SubRefute basis 806117400 5 1 := Compact410500.verifiedAt 53 (by decide +kernel)
+theorem valid54 : SubRefute basis 905997312 5 1 := Compact410500.verifiedAt 54 (by decide +kernel)
+theorem valid55 : SubRefute basis 906854400 5 1 := Compact410500.verifiedAt 55 (by decide +kernel)
+theorem valid3 : SubRefute basis 570442769 4 1 := Compact410500.verifiedAt 3 (by decide +kernel)
+theorem valid4 : SubRefute basis 838860825 4 1 := Compact410500.verifiedAt 4 (by decide +kernel)
+theorem valid21 : SubRefute basis 570982417 4 1 := Compact410500.verifiedAt 21 (by decide +kernel)
+theorem valid22 : SubRefute basis 570999808 4 1 := Compact410500.verifiedAt 22 (by decide +kernel)
+end LaneObligation410500
+
+namespace LaneObligation410500
+open Lanes
+def cuts56 : List (Nat×Nat) := [(0x32006419,8),(0x3600037b,9),(0x32006739,9),(0x320ce419,9),(0x36006c1b,9),(0x36006f7b,10),(0x360d837b,10),(0x360dec1b,10),(0x320ce739,10),(0x32000339,7),(0x320c8339,8),(0x360def60,9),(0x26098013,6),(0x2609cc00,6),(0x3400035a,6),(0x340d001a,6),(0x340d0340,6),(0x26000273,6),(0x26004e60,6),(0x32006720,6),(0x320c8019,6),(0x26098260,6),(0x26004c13,6),(0x320ce400,6),(0x3400681a,6),(0x340d6800,6),(0x2208c411,6),(0x3600001b,6),(0x24090252,6),(0x24094a40,6),(0x30006318,6),(0x300c0318,6),(0x24094812,6),(0x300c6018,6),(0x36006c00,6),(0x360d8000,6),(0x22004411,5),(0x32000019,5),(0x22088011,5),(0x2208c400,5)]
+def input56 := mkInpw basis 906882939 369944626 cuts56
+abbrev rejects56 (s : St) := !noptF 906882939 369944626 536938313 (1073741823*2^0+1073741823*2^30+1073741823*2^60+63*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) 10 1 s.ls s.pz s.ws
+abbrev roots56 : List St := (input56.sublists.filter (okRoot (1073741823*2^0+1073741823*2^30+1073741823*2^60+63*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (562436194*2^0+595724320*2^30+613566562*2^60+613566756*2^90+613566756*2^120+613566756*2^150+613566756*2^180+630610276*2^210) 10)).map
+    (fun l=>⟨0,Nat.sub (562436194*2^0+595724320*2^30+613566562*2^60+613566756*2^90+613566756*2^120+613566756*2^150+613566756*2^180+630610276*2^210) (sumC l),l⟩)
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem config56 : checkNode basis 906882939 369944626 536938313 (1073741823*2^0+1073741823*2^30+1073741823*2^60+63*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (562436194*2^0+595724320*2^30+613566562*2^60+613566756*2^90+613566756*2^120+613566756*2^150+613566756*2^180+630610276*2^210) 10 cuts56 input56=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem dead56 : roots56.all rejects56=true := by decide +kernel
+theorem valid56 : SubRefute basis 906882939 10 1 := prove_submat basis config56 (ball_cons valid5 (ball_cons valid15 (ball_cons valid20 (ball_cons valid25 (ball_cons valid28 (ball_cons valid29 (ball_cons valid34 (ball_cons valid36 (ball_cons valid37 (ball_cons valid6 (ball_cons valid30 (ball_cons valid38 (ball_cons valid39 (ball_cons valid40 (ball_cons valid10 (ball_cons valid41 (ball_cons valid42 (ball_cons valid11 (ball_cons valid43 (ball_cons valid18 (ball_cons valid24 (ball_cons valid44 (ball_cons valid27 (ball_cons valid45 (ball_cons valid46 (ball_cons valid47 (ball_cons valid48 (ball_cons valid12 (ball_cons valid49 (ball_cons valid50 (ball_cons valid19 (ball_cons valid51 (ball_cons valid52 (ball_cons valid53 (ball_cons valid54 (ball_cons valid55 (ball_cons valid3 (ball_cons valid4 (ball_cons valid21 (ball_cons valid22 (ball_nil))))))))))))))))))))))))))))))))))))))))) dead56
+end LaneObligation410500
+
+namespace LaneObligation4005
+theorem valid126 : Lanes.SubRefute basis 1041235967 11 1 := LaneObligation4005.Faces.fromFaces LaneObligation410505.valid71 LaneObligation410500.valid56
+end LaneObligation4005
+
+namespace LaneObligation2000
+theorem valid238 : Lanes.SubRefute basis 1073741823 12 1 := TwoFaces.fromFaces LaneObligation4041.valid120 LaneObligation4005.valid126
+end LaneObligation2000
+
+namespace LaneObligation3006
+open Lanes
+def basis : Domain := ⟨30,239727708,[69273666, 138547332, 277094664, 554189328, 31, 992, 31744, 1015808, 32505856, 1040187392]⟩
+end LaneObligation3006
+
+namespace LaneObligation3001
+open Lanes
+def basis : Domain := ⟨30,239727708,[69273666, 138547332, 277094664, 554189328, 31, 992, 31744, 1015808, 1040187392]⟩
+end LaneObligation3001
+
+namespace LaneObligation1401.TwoFaces
+open Lanes
+abbrev base := LaneObligation1401.basis
+def cell : Nat := 1073741823
+def goal : Nat := 239727708
+def opposite : Nat := 834014115
+def flags : Nat := 2^225-1
+def inputs := mkInpw base cell goal []
+def liveRoots : List St := (inputs.sublists.filter (okRoot flags 0 0 13)).map (fun l=>⟨0,0-sumC l,l⟩)
+def state (j : Fin 7) : St := liveRoots.getD j.val ⟨0,0,[]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem correct : checkNode base cell goal opposite flags 0 0 13 [] inputs=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem count : liveRoots.length=7 := by decide +kernel
+def canUse6 (s : St) : Prop :=
+    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 1041235967 (avM LaneObligation3006.basis 1041235967) (w &&& 1041235967)) ∧
+    1≤((s.ws.map W.tt).toFinset.filter (fun w=>isFlatOn 1041235967 w=true)).card
+theorem from6 (s : St) (fits : canUse6 s) (h : SubRefute LaneObligation3006.basis 1041235967 12 1) :
+    RootProof cell goal opposite flags 0 13 1 s := by
+  left
+  exact impossibleOnFace LaneObligation3006.basis cell goal 1041235967 13 1 1 s (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) fits.1 fits.2 h
+def canUse1 (s : St) : Prop :=
+    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 33554431 (avM LaneObligation3001.basis 33554431) (w &&& 33554431)) ∧
+    1≤((s.ws.map W.tt).toFinset.filter (fun w=>isFlatOn 33554431 w=true)).card
+theorem from1 (s : St) (fits : canUse1 s) (h : SubRefute LaneObligation3001.basis 33554431 12 1) :
+    RootProof cell goal opposite flags 0 13 1 s := by
+  left
+  exact impossibleOnFace LaneObligation3001.basis cell goal 33554431 13 1 1 s (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) fits.1 fits.2 h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem cover : ∀j : Fin 7,canUse6 (state j) ∨ canUse1 (state j) := by
+  unfold canUse6 canUse1 inAvailM
+  decide +kernel
+theorem fromFaces
+    (h6 : SubRefute LaneObligation3006.basis 1041235967 12 1)
+    (h1 : SubRefute LaneObligation3001.basis 33554431 12 1)
+    : SubRefute base cell 13 1 := by
+  apply proveFromStocks base correct (by simp)
+  change ∀s∈liveRoots,RootProof cell goal opposite flags 0 13 1 s
+  intro s hs
+  obtain ⟨i,hi,eq⟩:=List.getElem_of_mem hs
+  let j : Fin 7 := ⟨i,by rw [count] at hi;exact hi⟩
+  have e : state j=s := by change liveRoots.getD i _=s;rw [List.getD_eq_getElem _ _ hi,eq]
+  rw [←e]
+  rcases cover j with leftCase|rightCase
+  · exact from6 _ leftCase h6
+  · exact from1 _ rightCase h1
+end LaneObligation1401.TwoFaces
+
+namespace LaneObligation803006
+open Lanes
+def basis : Domain := ⟨30,239727708,[69273666, 138547332, 277094664, 554189328, 31, 992, 31744, 1015808, 32505856, 1040187392]⟩
+end LaneObligation803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+abbrev domain := LaneObligation803006.basis
+def table : List Entry := [
+⟨0x28005,3,[]⟩,
+⟨0x48009,3,[]⟩,
+⟨0x12000009,3,[]⟩,
+⟨0x6800d,4,[]⟩,
+⟨0x1a00000d,4,[]⟩,
+⟨0x1a06800d,6,[(0x28005,4),(0x48009,4),(0x12000009,4),(0x6800d,5),(0x1a00000d,5)]⟩,
+⟨0x22000011,3,[]⟩,
+⟨0x32000019,4,[]⟩,
+⟨0xc8019,4,[]⟩,
+⟨0x320c8019,6,[(0x48009,4),(0x12000009,4),(0x22000011,4),(0x32000019,5),(0xc8019,5)]⟩,
+⟨0xa8015,4,[]⟩,
+⟨0x2a000015,4,[]⟩,
+⟨0x3a0e801d,8,[(0x1a06800d,7),(0x320c8019,7),(0x28005,4),(0x48009,4),(0x12000009,4),(0x22000011,4),(0x6800d,5),(0x32000019,5),(0xa8015,5),(0xc8019,5),(0x1a00000d,5),(0x2a000015,5)]⟩,
+⟨0x1a06b40d,7,[(0x1a06800d,7),(0x28005,4),(0x48009,4),(0x12000009,4),(0x6800d,5)]⟩,
+⟨0xa028005,4,[]⟩,
+⟨0x29405,4,[]⟩,
+⟨0x4a409,4,[]⟩,
+⟨0x12002409,4,[]⟩,
+⟨0x6b40d,5,[]⟩,
+⟨0x1e07bc0f,9,[(0x1a06800d,7),(0x1a06b40d,8),(0x6800d,5),(0x1a00000d,5),(0xa028005,5),(0x29405,5),(0x4a409,5),(0x12002409,5),(0x28005,4),(0x48009,4),(0x12000009,4),(0x6b40d,6)]⟩,
+⟨0x320ce419,7,[(0x320c8019,7),(0x48009,4),(0x12000009,4),(0x22000011,4),(0x32000019,5)]⟩,
+⟨0x22004411,4,[]⟩,
+⟨0x22088011,4,[]⟩,
+⟨0x32006419,5,[]⟩,
+⟨0x360dec1b,9,[(0x320c8019,7),(0x320ce419,8),(0x32000019,5),(0xc8019,5),(0x4a409,5),(0x12002409,5),(0x22004411,5),(0x22088011,5),(0x48009,4),(0x12000009,4),(0x22000011,4),(0x32006419,6)]⟩,
+⟨0x3a0ef41d,9,[(0x3a0e801d,9),(0x1a06800d,7),(0x320c8019,7),(0x1a06b40d,8),(0x320ce419,8),(0x6800d,5),(0x32000019,5),(0xa8015,5),(0xc8019,5),(0x1a00000d,5),(0x2a000015,5),(0xa028005,5)]⟩,
+⟨0x1a0681ad,7,[(0x1a06800d,7),(0x28005,4),(0x48009,4),(0x12000009,4),(0x6800d,5)]⟩,
+⟨0x320c8339,7,[(0x320c8019,7),(0x48009,4),(0x12000009,4),(0x22000011,4),(0x32000019,5)]⟩,
+⟨0x3a0e83bd,9,[(0x3a0e801d,9),(0x1a06800d,7),(0x320c8019,7),(0x1a0681ad,8),(0x320c8339,8),(0x6800d,5),(0x32000019,5),(0xa8015,5),(0xc8019,5),(0x1a00000d,5),(0x2a000015,5),(0xa028005,5)]⟩,
+⟨0x2a0a8015,5,[]⟩,
+⟨0x380e7,5,[]⟩,
+⟨0x26000273,5,[]⟩,
+⟨0x2a0a82b5,6,[(0x28005,4),(0x22000011,4),(0xa8015,5),(0x2a000015,5),(0xa028005,5)]⟩,
+⟨0x22000231,3,[]⟩,
+⟨0x26000013,3,[]⟩,
+⟨0x2e0002f7,6,[(0x22000011,4),(0x2a000015,5),(0x26000273,6),(0x22000231,4),(0x26000013,4)]⟩,
+⟨0x280a5,3,[]⟩,
+⟨0x38007,3,[]⟩,
+⟨0xb82f7,6,[(0x28005,4),(0xa8015,5),(0x380e7,6),(0x280a5,4),(0x38007,4)]⟩,
+⟨0x2e0b82f7,8,[(0xa8015,5),(0x2a000015,5),(0xa028005,5),(0x22088011,5),(0x28005,4),(0x22000011,4),(0x2a0a8015,6),(0x380e7,6),(0x26000273,6),(0x2a0a82b5,7),(0x2e0002f7,7),(0xb82f7,7)]⟩,
+⟨0x5816b,5,[]⟩,
+⟨0x1600016b,5,[]⟩,
+⟨0x12000129,3,[]⟩,
+⟨0x1600000b,3,[]⟩,
+⟨0x1e0001ef,6,[(0x12000009,4),(0x1a00000d,5),(0x1600016b,6),(0x12000129,4),(0x1600000b,4)]⟩,
+⟨0x1e0781ef,8,[(0x1a06800d,7),(0x1a0681ad,8),(0x6800d,5),(0x1a00000d,5),(0xa028005,5),(0x28005,4),(0x48009,4),(0x12000009,4),(0x380e7,6),(0x5816b,6),(0x1600016b,6),(0x1e0001ef,7)]⟩,
+⟨0x48129,3,[]⟩,
+⟨0x5800b,3,[]⟩,
+⟨0xd837b,6,[(0x48009,4),(0xc8019,5),(0x5816b,6),(0x48129,4),(0x5800b,4)]⟩,
+⟨0x360d837b,8,[(0x320c8019,7),(0x320c8339,8),(0x32000019,5),(0xc8019,5),(0x22088011,5),(0x48009,4),(0x12000009,4),(0x22000011,4),(0x5816b,6),(0x1600016b,6),(0x26000273,6),(0xd837b,7)]⟩,
+⟨0x3e0f801f,8,[(0x3a0e801d,9),(0x1a06800d,7),(0x320c8019,7),(0x6800d,5),(0x32000019,5),(0xa8015,5),(0xc8019,5),(0x1a00000d,5),(0x2a000015,5),(0xa028005,5),(0x22088011,5),(0x28005,4)]⟩,
+⟨0x3e0f83ff,10,[(0x3a0e801d,9),(0x3a0e83bd,10),(0x1a06800d,7),(0x320c8019,7),(0x1a0681ad,8),(0x320c8339,8),(0x2e0b82f7,9),(0x1e0781ef,9),(0x360d837b,9),(0x3e0f801f,9),(0x2a0a8015,6),(0x380e7,6)]⟩,
+⟨0xc60,3,[]⟩,
+⟨0x18c60,4,[]⟩,
+⟨0x39ce0,5,[]⟩,
+⟨0x39ce7,7,[(0xc60,4),(0x28005,4),(0x18c60,5),(0x29405,5),(0x39ce0,6)]⟩,
+⟨0x5ad60,5,[]⟩,
+⟨0x5ad6b,7,[(0xc60,4),(0x48009,4),(0x18c60,5),(0x4a409,5),(0x5ad60,6)]⟩,
+⟨0x6000c60,4,[]⟩,
+⟨0x16002d60,5,[]⟩,
+⟨0x16002d6b,7,[(0xc60,4),(0x12000009,4),(0x6000c60,5),(0x12002409,5),(0x16002d60,6)]⟩,
+⟨0x7bdef,8,[(0x39ce7,8),(0x5ad6b,8),(0x6800d,5),(0x18c60,5),(0x29405,5),(0x4a409,5),(0xc60,4),(0x28005,4),(0x48009,4),(0x39ce0,6),(0x5ad60,6),(0x380e7,6)]⟩,
+⟨0x1ce7,5,[]⟩,
+⟨0x2d6b,5,[]⟩,
+⟨0x16002c0b,5,[]⟩,
+⟨0x1a00340d,5,[]⟩,
+⟨0x1e003def,8,[(0x16002d6b,8),(0x1a00000d,5),(0x6000c60,5),(0x12002409,5),(0xc60,4),(0x12000009,4),(0x16002d60,6),(0x1600016b,6),(0x1ce7,6),(0x2d6b,6),(0x16002c0b,6),(0x1a00340d,6)]⟩,
+⟨0x68000,1,[]⟩,
+⟨0x7bde0,6,[(0xc60,4),(0x18c60,5),(0x39ce0,6),(0x5ad60,6),(0x68000,2)]⟩,
+⟨0x39c00,3,[]⟩,
+⟨0x5ac00,3,[]⟩,
+⟨0x16002c00,3,[]⟩,
+⟨0x1605ac00,4,[]⟩,
+⟨0x1e07bc00,6,[(0x68000,2),(0x39c00,4),(0x5ac00,4),(0x16002c00,4),(0x1605ac00,5)]⟩,
+⟨0x1605ad60,6,[(0xc60,4),(0x18c60,5),(0x6000c60,5),(0x5ad60,6),(0x16002d60,6)]⟩,
+⟨0xe039ce0,6,[(0xc60,4),(0x18c60,5),(0x6000c60,5),(0x39ce0,6),(0x39c00,4)]⟩,
+⟨0x1e07bde0,8,[(0x18c60,5),(0x6000c60,5),(0xc60,4),(0x39ce0,6),(0x5ad60,6),(0x16002d60,6),(0x7bde0,7),(0x1e07bc00,7),(0x1605ad60,7),(0xe039ce0,7),(0x39c00,4),(0x5ac00,4)]⟩,
+⟨0x39c07,5,[]⟩,
+⟨0xc63,3,[]⟩,
+⟨0x1ce0,3,[]⟩,
+⟨0xe001ce7,6,[(0xc60,4),(0x6000c60,5),(0x1ce7,6),(0xc63,4),(0x1ce0,4)]⟩,
+⟨0xe039ce7,8,[(0x39ce7,8),(0x18c60,5),(0x6000c60,5),(0xa028005,5),(0x29405,5),(0xc60,4),(0x28005,4),(0x39ce0,6),(0x380e7,6),(0x1ce7,6),(0x39c07,6),(0xe001ce7,7)]⟩,
+⟨0x1e07bdef,10,[(0x1e07bc0f,10),(0x1a06800d,7),(0x39ce7,8),(0x5ad6b,8),(0x16002d6b,8),(0x1a0681ad,8),(0x1a06b40d,8),(0x7bdef,9),(0x1e003def,9),(0x1e0781ef,9),(0x1e07bde0,9),(0xe039ce7,9)]⟩,
+⟨0x26004e60,5,[]⟩,
+⟨0x26004e73,7,[(0xc60,4),(0x22000011,4),(0x6000c60,5),(0x22004411,5),(0x26004e60,6)]⟩,
+⟨0x36006f7b,8,[(0x16002d6b,8),(0x26004e73,8),(0x32000019,5),(0x6000c60,5),(0x12002409,5),(0x22004411,5),(0xc60,4),(0x12000009,4),(0x22000011,4),(0x16002d60,6),(0x26004e60,6),(0x1600016b,6)]⟩,
+⟨0x4e73,5,[]⟩,
+⟨0x5ac0b,5,[]⟩,
+⟨0xce419,5,[]⟩,
+⟨0xdef7b,8,[(0x5ad6b,8),(0xc8019,5),(0x18c60,5),(0x4a409,5),(0xc60,4),(0x48009,4),(0x5ad60,6),(0x5816b,6),(0x2d6b,6),(0x4e73,6),(0x5ac0b,6),(0xce419,6)]⟩,
+⟨0x32000000,1,[]⟩,
+⟨0x36006f60,6,[(0xc60,4),(0x6000c60,5),(0x16002d60,6),(0x26004e60,6),(0x32000000,2)]⟩,
+⟨0x26004c00,3,[]⟩,
+⟨0x360dec00,6,[(0x32000000,2),(0x5ac00,4),(0x16002c00,4),(0x26004c00,4),(0x1605ac00,5)]⟩,
+⟨0x2609ce60,6,[(0xc60,4),(0x18c60,5),(0x6000c60,5),(0x26004e60,6),(0x26004c00,4)]⟩,
+⟨0x360def60,8,[(0x18c60,5),(0x6000c60,5),(0xc60,4),(0x5ad60,6),(0x16002d60,6),(0x26004e60,6),(0x36006f60,7),(0x360dec00,7),(0x1605ad60,7),(0x2609ce60,7),(0x5ac00,4),(0x16002c00,4)]⟩,
+⟨0x1605ad6b,8,[(0x5ad6b,8),(0x16002d6b,8),(0x18c60,5),(0x6000c60,5),(0x4a409,5),(0x12002409,5),(0xc60,4),(0x48009,4),(0x12000009,4),(0x5ad60,6),(0x16002d60,6),(0x5816b,6)]⟩,
+⟨0x360def7b,10,[(0x360dec1b,10),(0x320c8019,7),(0x5ad6b,8),(0x16002d6b,8),(0x26004e73,8),(0x320c8339,8),(0x320ce419,8),(0x36006f7b,9),(0xdef7b,9),(0x360d837b,9),(0x360def60,9),(0x1605ad6b,9)]⟩,
+⟨0x26004c13,5,[]⟩,
+⟨0xad415,5,[]⟩,
+⟨0x2e0bdc17,8,[(0xa8015,5),(0x2a000015,5),(0xa028005,5),(0x29405,5),(0x22004411,5),(0x22088011,5),(0x28005,4),(0x22000011,4),(0x2a0a8015,6),(0x39c07,6),(0x26004c13,6),(0xad415,6)]⟩,
+⟨0x3e0ffc1f,10,[(0x3a0e801d,9),(0x1e07bc0f,10),(0x360dec1b,10),(0x3a0ef41d,10),(0x1a06800d,7),(0x320c8019,7),(0x1a06b40d,8),(0x320ce419,8),(0x2e0bdc17,9),(0x3e0f801f,9),(0x2a0a8015,6),(0x6b40d,6)]⟩,
+⟨0xbdef7,8,[(0x39ce7,8),(0xa8015,5),(0x18c60,5),(0x29405,5),(0xc60,4),(0x28005,4),(0x39ce0,6),(0x380e7,6),(0x1ce7,6),(0x4e73,6),(0x39c07,6),(0xad415,6)]⟩,
+⟨0x2a005415,5,[]⟩,
+⟨0x2e005ef7,8,[(0x26004e73,8),(0x2a000015,5),(0x6000c60,5),(0x22004411,5),(0xc60,4),(0x22000011,4),(0x26004e60,6),(0x26000273,6),(0x1ce7,6),(0x4e73,6),(0x26004c13,6),(0x2a005415,6)]⟩,
+⟨0x2a0a8000,3,[]⟩,
+⟨0x4e60,3,[]⟩,
+⟨0x2e0bdee0,8,[(0x18c60,5),(0x6000c60,5),(0xc60,4),(0x39ce0,6),(0x26004e60,6),(0xe039ce0,7),(0x2609ce60,7),(0x39c00,4),(0x26004c00,4),(0x2a0a8000,4),(0x1ce0,4),(0x4e60,4)]⟩,
+⟨0x9ce73,6,[(0xc60,4),(0x18c60,5),(0x4e73,6),(0xc63,4),(0x4e60,4)]⟩,
+⟨0x2609ce73,8,[(0x26004e73,8),(0x18c60,5),(0x6000c60,5),(0x22004411,5),(0x22088011,5),(0xc60,4),(0x22000011,4),(0x26004e60,6),(0x26000273,6),(0x4e73,6),(0x26004c13,6),(0x9ce73,7)]⟩,
+⟨0x2e0bdef7,10,[(0x39ce7,8),(0x26004e73,8),(0x2e0b82f7,9),(0xbdef7,9),(0x2e005ef7,9),(0x2e0bdc17,9),(0x2e0bdee0,9),(0xe039ce7,9),(0x2609ce73,9),(0x2a0a8015,6),(0x39ce0,6),(0x26004e60,6)]⟩,
+⟨0x1a06b5ad,8,[(0x1a06800d,7),(0x1a0681ad,8),(0x1a06b40d,8),(0x6800d,5),(0x1a00000d,5),(0xa028005,5),(0x29405,5),(0x4a409,5),(0x12002409,5),(0x28005,4),(0x48009,4),(0x12000009,4)]⟩,
+⟨0x320ce739,8,[(0x320c8019,7),(0x320c8339,8),(0x320ce419,8),(0x32000019,5),(0xc8019,5),(0x4a409,5),(0x12002409,5),(0x22004411,5),(0x22088011,5),(0x48009,4),(0x12000009,4),(0x22000011,4)]⟩,
+⟨0x3a0ef7bd,10,[(0x3a0e801d,9),(0x3a0ef41d,10),(0x3a0e83bd,10),(0x1a06800d,7),(0x320c8019,7),(0x1a0681ad,8),(0x320c8339,8),(0x1a06b40d,8),(0x320ce419,8),(0x1a06b5ad,9),(0x320ce739,9),(0x2a0a8015,6)]⟩,
+⟨0x3e007fff,9,[(0x16002d6b,8),(0x26004e73,8),(0x36006f7b,9),(0x1e003def,9),(0x2e005ef7,9),(0x16002d60,6),(0x26004e60,6),(0x1600016b,6),(0x26000273,6),(0x32006419,6),(0x1ce7,6),(0x2d6b,6)]⟩,
+⟨0xfffff,9,[(0x39ce7,8),(0x5ad6b,8),(0x7bdef,9),(0xbdef7,9),(0xdef7b,9),(0x39ce0,6),(0x5ad60,6),(0x380e7,6),(0x5816b,6),(0x6b40d,6),(0x1ce7,6),(0x2d6b,6)]⟩,
+⟨0x3e0fffe0,9,[(0x360def60,9),(0x1e07bde0,9),(0x2e0bdee0,9),(0x39ce0,6),(0x5ad60,6),(0x16002d60,6),(0x26004e60,6),(0x18c60,5),(0x6000c60,5),(0xc60,4),(0x7bde0,7),(0x36006f60,7)]⟩,
+⟨0x7bc0f,6,[(0x28005,4),(0x48009,4),(0x6800d,5),(0x29405,5),(0x4a409,5)]⟩,
+⟨0x36006c1b,6,[(0x12000009,4),(0x22000011,4),(0x32000019,5),(0x12002409,5),(0x22004411,5)]⟩,
+⟨0x781ef,6,[(0x28005,4),(0x48009,4),(0x6800d,5),(0x380e7,6),(0x5816b,6)]⟩,
+⟨0x3600037b,6,[(0x12000009,4),(0x22000011,4),(0x32000019,5),(0x1600016b,6),(0x26000273,6)]⟩,
+⟨0x3def,6,[(0xc60,4),(0x1ce7,6),(0x2d6b,6),(0xc63,4),(0x1ce0,4)]⟩,
+⟨0x5ef7,6,[(0xc60,4),(0x1ce7,6),(0x4e73,6),(0xc63,4),(0x1ce0,4)]⟩,
+⟨0x2d60,3,[]⟩,
+⟨0x6f7b,6,[(0xc60,4),(0x2d6b,6),(0x4e73,6),(0xc63,4),(0x2d60,4)]⟩,
+⟨0xe0380e7,6,[(0x28005,4),(0xa028005,5),(0x380e7,6),(0x280a5,4),(0x38007,4)]⟩,
+⟨0x26098273,6,[(0x22000011,4),(0x22088011,5),(0x26000273,6),(0x22000231,4),(0x26000013,4)]⟩,
+⟨0xbdc17,6,[(0x28005,4),(0xa8015,5),(0x29405,5),(0x39c07,6),(0xad415,6)]⟩,
+⟨0xdec1b,6,[(0x48009,4),(0xc8019,5),(0x4a409,5),(0x5ac0b,6),(0xce419,6)]⟩,
+⟨0x1e003c0f,6,[(0x12000009,4),(0x1a00000d,5),(0x12002409,5),(0x16002c0b,6),(0x1a00340d,6)]⟩,
+⟨0x2e005c17,6,[(0x22000011,4),(0x2a000015,5),(0x22004411,5),(0x26004c13,6),(0x2a005415,6)]⟩,
+⟨0x2a0ad415,6,[(0x28005,4),(0x22000011,4),(0xa8015,5),(0x2a000015,5),(0xa028005,5)]⟩,
+⟨0x1605ac0b,6,[(0x48009,4),(0x12000009,4),(0x4a409,5),(0x12002409,5),(0x5ac0b,6)]⟩,
+⟨0xe039c07,6,[(0x28005,4),(0xa028005,5),(0x29405,5),(0x39c07,6),(0x39c00,4)]⟩,
+⟨0x3a00741d,6,[(0x12000009,4),(0x22000011,4),(0x32000019,5),(0x1a00000d,5),(0x2a000015,5)]⟩,
+⟨0xef41d,6,[(0x28005,4),(0x48009,4),(0x6800d,5),(0xa8015,5),(0xc8019,5)]⟩,
+⟨0x2609cc13,6,[(0x22000011,4),(0x22004411,5),(0x22088011,5),(0x26004c13,6),(0x26004c00,4)]⟩,
+⟨0x1e07800f,6,[(0x1a06800d,7),(0x28005,4),(0x48009,4),(0x12000009,4),(0x6800d,5)]⟩,
+⟨0x360d801b,6,[(0x320c8019,7),(0x48009,4),(0x12000009,4),(0x22000011,4),(0x32000019,5)]⟩]
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem connected : linked [] table=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part0Size7 : (((table.drop 0).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part7Size7 : (((table.drop 7).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part14Size7 : (((table.drop 14).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part21Size7 : (((table.drop 21).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part28Size7 : (((table.drop 28).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part35Size7 : (((table.drop 35).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part42Size7 : (((table.drop 42).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part49Size7 : (((table.drop 49).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part56Size7 : (((table.drop 56).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part63Size7 : (((table.drop 63).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part70Size7 : (((table.drop 70).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part77Size7 : (((table.drop 77).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part84Size7 : (((table.drop 84).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part91Size7 : (((table.drop 91).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part98Size7 : (((table.drop 98).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part105Size7 : (((table.drop 105).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part112Size7 : (((table.drop 112).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part119Size7 : (((table.drop 119).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part126Size7 : (((table.drop 126).take 7).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem part133Size6 : (((table.drop 133).take 6).all (nodeOK domain))=true := by decide +kernel
+end Compact803006
+
+namespace Compact803006
+open Lanes Lanes.Certificate
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem allVerified : table.all (nodeOK domain)=true := by
+  have h139 : (table.drop 139).all (nodeOK domain)=true := by decide +kernel
+  have h133:=all_next table (nodeOK domain) 133 6 part133Size6 h139
+  have h126:=all_next table (nodeOK domain) 126 7 part126Size7 h133
   have h119:=all_next table (nodeOK domain) 119 7 part119Size7 h126
   have h112:=all_next table (nodeOK domain) 112 7 part112Size7 h119
   have h105:=all_next table (nodeOK domain) 105 7 part105Size7 h112
@@ -6377,926 +7304,573 @@ theorem allVerified : table.all (nodeOK domain)=true := by
   simpa only [List.drop_zero] using h0
 theorem verifiedAt (j : Nat) (h : j<table.length) : SubRefute domain (table[j].mask) (table[j].budget) 1 :=
   derive domain table [] (by simp) connected allVerified _ (List.getElem_mem h)
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
-theorem valid19 : SubRefute basis 503332335 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 19 (by decide +kernel)
-theorem valid33 : SubRefute basis 905998203 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 33 (by decide +kernel)
-theorem valid44 : SubRefute basis 906855291 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 44 (by decide +kernel)
-theorem valid48 : SubRefute basis 906882075 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 48 (by decide +kernel)
-theorem valid6 : SubRefute basis 436221357 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 6 (by decide +kernel)
-theorem valid26 : SubRefute basis 838887225 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 26 (by decide +kernel)
-theorem valid36 : SubRefute basis 369459563 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 36 (by decide +kernel)
-theorem valid12 : SubRefute basis 369110379 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 12 (by decide +kernel)
-theorem valid45 : SubRefute basis 839705625 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 45 (by decide +kernel)
-theorem valid13 : SubRefute basis 503331855 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 13 (by decide +kernel)
-theorem valid27 : SubRefute basis 905997339 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 27 (by decide +kernel)
-theorem valid49 : SubRefute basis 973108253 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 49 (by decide +kernel)
-theorem valid5 : SubRefute basis 436220941 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 5 (by decide +kernel)
-theorem valid25 : SubRefute basis 838886425 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 25 (by decide +kernel)
-theorem valid55 : SubRefute basis 503808495 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 55 (by decide +kernel)
-theorem valid56 : SubRefute basis 503823375 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 56 (by decide +kernel)
-theorem valid60 : SubRefute basis 906882912 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 60 (by decide +kernel)
-theorem valid61 : SubRefute basis 974058525 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 61 (by decide +kernel)
-theorem valid72 : SubRefute basis 503823840 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 72 (by decide +kernel)
-theorem valid73 : SubRefute basis 973109181 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 73 (by decide +kernel)
-theorem valid77 : SubRefute basis 974029757 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 77 (by decide +kernel)
-theorem valid99 : SubRefute basis 369470827 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 99 (by decide +kernel)
-theorem valid100 : SubRefute basis 839706425 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 100 (by decide +kernel)
-theorem valid101 : SubRefute basis 1040219167 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 101 (by decide +kernel)
-theorem valid102 : SubRefute basis 906882939 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 102 (by decide +kernel)
-theorem valid103 : SubRefute basis 503823855 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 103 (by decide +kernel)
-theorem valid108 : SubRefute basis 1041204223 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 108 (by decide +kernel)
-theorem valid109 : SubRefute basis 1041234975 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 109 (by decide +kernel)
-theorem valid110 : SubRefute basis 974059453 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 110 (by decide +kernel)
-theorem valid115 : SubRefute basis 1041235936 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 115 (by decide +kernel)
-theorem valid116 : SubRefute basis 1040220159 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 116 (by decide +kernel)
-theorem valid117 : SubRefute basis 873268058 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 117 (by decide +kernel)
-theorem valid118 : SubRefute basis 638157427 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 118 (by decide +kernel)
-theorem valid119 : SubRefute basis 638176864 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 119 (by decide +kernel)
-theorem valid120 : SubRefute basis 638176275 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 120 (by decide +kernel)
-theorem valid121 : SubRefute basis 905970555 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 121 (by decide +kernel)
-theorem valid122 : SubRefute basis 470221262 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 122 (by decide +kernel)
-theorem valid123 : SubRefute basis 503316975 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 123 (by decide +kernel)
-theorem valid124 : SubRefute basis 234888423 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 124 (by decide +kernel)
-theorem valid125 : SubRefute basis 637554291 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact4005.verifiedAt 125 (by decide +kernel)
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4005
+end Compact803006
+namespace LaneObligation803006
+open Lanes
+theorem valid12 : SubRefute basis 974028829 8 1 := Compact803006.verifiedAt 12 (by decide +kernel)
+theorem valid19 : SubRefute basis 503823375 9 1 := Compact803006.verifiedAt 19 (by decide +kernel)
+theorem valid24 : SubRefute basis 906882075 9 1 := Compact803006.verifiedAt 24 (by decide +kernel)
+theorem valid25 : SubRefute basis 974058525 9 1 := Compact803006.verifiedAt 25 (by decide +kernel)
+theorem valid28 : SubRefute basis 974029757 9 1 := Compact803006.verifiedAt 28 (by decide +kernel)
+theorem valid51 : SubRefute basis 1041204223 10 1 := Compact803006.verifiedAt 51 (by decide +kernel)
+theorem valid82 : SubRefute basis 503823855 10 1 := Compact803006.verifiedAt 82 (by decide +kernel)
+theorem valid97 : SubRefute basis 906882939 10 1 := Compact803006.verifiedAt 97 (by decide +kernel)
+theorem valid101 : SubRefute basis 1041234975 10 1 := Compact803006.verifiedAt 101 (by decide +kernel)
+theorem valid110 : SubRefute basis 772529911 10 1 := Compact803006.verifiedAt 110 (by decide +kernel)
+theorem valid113 : SubRefute basis 974059453 10 1 := Compact803006.verifiedAt 113 (by decide +kernel)
+theorem valid55 : SubRefute basis 236775 7 1 := Compact803006.verifiedAt 55 (by decide +kernel)
+theorem valid57 : SubRefute basis 372075 7 1 := Compact803006.verifiedAt 57 (by decide +kernel)
+theorem valid60 : SubRefute basis 369110379 7 1 := Compact803006.verifiedAt 60 (by decide +kernel)
+theorem valid84 : SubRefute basis 637554291 7 1 := Compact803006.verifiedAt 84 (by decide +kernel)
+theorem valid26 : SubRefute basis 436634029 7 1 := Compact803006.verifiedAt 26 (by decide +kernel)
+theorem valid27 : SubRefute basis 839680825 7 1 := Compact803006.verifiedAt 27 (by decide +kernel)
+theorem valid13 : SubRefute basis 436646925 7 1 := Compact803006.verifiedAt 13 (by decide +kernel)
+theorem valid20 : SubRefute basis 839705625 7 1 := Compact803006.verifiedAt 20 (by decide +kernel)
+theorem valid5 : SubRefute basis 436633613 6 1 := Compact803006.verifiedAt 5 (by decide +kernel)
+theorem valid9 : SubRefute basis 839680025 6 1 := Compact803006.verifiedAt 9 (by decide +kernel)
+theorem valid61 : SubRefute basis 507375 8 1 := Compact803006.verifiedAt 61 (by decide +kernel)
+theorem valid85 : SubRefute basis 905998203 8 1 := Compact803006.verifiedAt 85 (by decide +kernel)
+theorem valid39 : SubRefute basis 772506359 8 1 := Compact803006.verifiedAt 39 (by decide +kernel)
+theorem valid102 : SubRefute basis 777975 8 1 := Compact803006.verifiedAt 102 (by decide +kernel)
+theorem valid89 : SubRefute basis 913275 8 1 := Compact803006.verifiedAt 89 (by decide +kernel)
+theorem valid66 : SubRefute basis 503332335 8 1 := Compact803006.verifiedAt 66 (by decide +kernel)
+theorem valid104 : SubRefute basis 771776247 8 1 := Compact803006.verifiedAt 104 (by decide +kernel)
+theorem valid45 : SubRefute basis 503808495 8 1 := Compact803006.verifiedAt 45 (by decide +kernel)
+theorem valid49 : SubRefute basis 906855291 8 1 := Compact803006.verifiedAt 49 (by decide +kernel)
+theorem valid100 : SubRefute basis 772529175 8 1 := Compact803006.verifiedAt 100 (by decide +kernel)
+theorem valid95 : SubRefute basis 906882912 8 1 := Compact803006.verifiedAt 95 (by decide +kernel)
+theorem valid76 : SubRefute basis 503823840 8 1 := Compact803006.verifiedAt 76 (by decide +kernel)
+theorem valid107 : SubRefute basis 772529888 8 1 := Compact803006.verifiedAt 107 (by decide +kernel)
+theorem valid81 : SubRefute basis 235117799 8 1 := Compact803006.verifiedAt 81 (by decide +kernel)
+theorem valid96 : SubRefute basis 369470827 8 1 := Compact803006.verifiedAt 96 (by decide +kernel)
+theorem valid109 : SubRefute basis 638176883 8 1 := Compact803006.verifiedAt 109 (by decide +kernel)
+theorem valid111 : SubRefute basis 436647341 8 1 := Compact803006.verifiedAt 111 (by decide +kernel)
+theorem valid112 : SubRefute basis 839706425 8 1 := Compact803006.verifiedAt 112 (by decide +kernel)
+theorem valid50 : SubRefute basis 1041203231 8 1 := Compact803006.verifiedAt 50 (by decide +kernel)
+theorem valid114 : SubRefute basis 1040220159 9 1 := Compact803006.verifiedAt 114 (by decide +kernel)
+theorem valid115 : SubRefute basis 1048575 9 1 := Compact803006.verifiedAt 115 (by decide +kernel)
+theorem valid116 : SubRefute basis 1041235936 9 1 := Compact803006.verifiedAt 116 (by decide +kernel)
+theorem valid32 : SubRefute basis 705331893 6 1 := Compact803006.verifiedAt 32 (by decide +kernel)
+theorem valid44 : SubRefute basis 503316975 6 1 := Compact803006.verifiedAt 44 (by decide +kernel)
+theorem valid35 : SubRefute basis 771752695 6 1 := Compact803006.verifiedAt 35 (by decide +kernel)
+theorem valid38 : SubRefute basis 754423 6 1 := Compact803006.verifiedAt 38 (by decide +kernel)
+theorem valid48 : SubRefute basis 885627 6 1 := Compact803006.verifiedAt 48 (by decide +kernel)
+theorem valid117 : SubRefute basis 506895 6 1 := Compact803006.verifiedAt 117 (by decide +kernel)
+theorem valid118 : SubRefute basis 905997339 6 1 := Compact803006.verifiedAt 118 (by decide +kernel)
+theorem valid119 : SubRefute basis 492015 6 1 := Compact803006.verifiedAt 119 (by decide +kernel)
+theorem valid120 : SubRefute basis 905970555 6 1 := Compact803006.verifiedAt 120 (by decide +kernel)
+theorem valid68 : SubRefute basis 507360 6 1 := Compact803006.verifiedAt 68 (by decide +kernel)
+theorem valid91 : SubRefute basis 905998176 6 1 := Compact803006.verifiedAt 91 (by decide +kernel)
+theorem valid121 : SubRefute basis 15855 6 1 := Compact803006.verifiedAt 121 (by decide +kernel)
+theorem valid122 : SubRefute basis 24311 6 1 := Compact803006.verifiedAt 122 (by decide +kernel)
+theorem valid124 : SubRefute basis 28539 6 1 := Compact803006.verifiedAt 124 (by decide +kernel)
+theorem valid93 : SubRefute basis 906882048 6 1 := Compact803006.verifiedAt 93 (by decide +kernel)
+theorem valid73 : SubRefute basis 503823360 6 1 := Compact803006.verifiedAt 73 (by decide +kernel)
+theorem valid108 : SubRefute basis 642675 6 1 := Compact803006.verifiedAt 108 (by decide +kernel)
+theorem valid80 : SubRefute basis 234888423 6 1 := Compact803006.verifiedAt 80 (by decide +kernel)
+theorem valid125 : SubRefute basis 235110631 6 1 := Compact803006.verifiedAt 125 (by decide +kernel)
+theorem valid126 : SubRefute basis 638157427 6 1 := Compact803006.verifiedAt 126 (by decide +kernel)
+theorem valid127 : SubRefute basis 777239 6 1 := Compact803006.verifiedAt 127 (by decide +kernel)
+theorem valid128 : SubRefute basis 912411 6 1 := Compact803006.verifiedAt 128 (by decide +kernel)
+theorem valid129 : SubRefute basis 503331855 6 1 := Compact803006.verifiedAt 129 (by decide +kernel)
+theorem valid130 : SubRefute basis 771775511 6 1 := Compact803006.verifiedAt 130 (by decide +kernel)
+theorem valid131 : SubRefute basis 705352725 6 1 := Compact803006.verifiedAt 131 (by decide +kernel)
+theorem valid132 : SubRefute basis 369470475 6 1 := Compact803006.verifiedAt 132 (by decide +kernel)
+theorem valid74 : SubRefute basis 369470816 6 1 := Compact803006.verifiedAt 74 (by decide +kernel)
+theorem valid75 : SubRefute basis 235117792 6 1 := Compact803006.verifiedAt 75 (by decide +kernel)
+theorem valid133 : SubRefute basis 235117575 6 1 := Compact803006.verifiedAt 133 (by decide +kernel)
+theorem valid134 : SubRefute basis 973108253 6 1 := Compact803006.verifiedAt 134 (by decide +kernel)
+theorem valid94 : SubRefute basis 638176864 6 1 := Compact803006.verifiedAt 94 (by decide +kernel)
+theorem valid135 : SubRefute basis 979997 6 1 := Compact803006.verifiedAt 135 (by decide +kernel)
+theorem valid136 : SubRefute basis 638176275 6 1 := Compact803006.verifiedAt 136 (by decide +kernel)
+theorem valid137 : SubRefute basis 503808015 6 1 := Compact803006.verifiedAt 137 (by decide +kernel)
+theorem valid138 : SubRefute basis 906854427 6 1 := Compact803006.verifiedAt 138 (by decide +kernel)
+theorem valid29 : SubRefute basis 705331221 5 1 := Compact803006.verifiedAt 29 (by decide +kernel)
+theorem valid54 : SubRefute basis 236768 5 1 := Compact803006.verifiedAt 54 (by decide +kernel)
+theorem valid56 : SubRefute basis 372064 5 1 := Compact803006.verifiedAt 56 (by decide +kernel)
+theorem valid59 : SubRefute basis 369110368 5 1 := Compact803006.verifiedAt 59 (by decide +kernel)
+theorem valid83 : SubRefute basis 637554272 5 1 := Compact803006.verifiedAt 83 (by decide +kernel)
+theorem valid30 : SubRefute basis 229607 5 1 := Compact803006.verifiedAt 30 (by decide +kernel)
+theorem valid40 : SubRefute basis 360811 5 1 := Compact803006.verifiedAt 40 (by decide +kernel)
+theorem valid18 : SubRefute basis 439309 5 1 := Compact803006.verifiedAt 18 (by decide +kernel)
+theorem valid41 : SubRefute basis 369099115 5 1 := Compact803006.verifiedAt 41 (by decide +kernel)
+theorem valid31 : SubRefute basis 637534835 5 1 := Compact803006.verifiedAt 31 (by decide +kernel)
+theorem valid23 : SubRefute basis 838886425 5 1 := Compact803006.verifiedAt 23 (by decide +kernel)
+theorem valid62 : SubRefute basis 7399 5 1 := Compact803006.verifiedAt 62 (by decide +kernel)
+theorem valid63 : SubRefute basis 11627 5 1 := Compact803006.verifiedAt 63 (by decide +kernel)
+theorem valid86 : SubRefute basis 20083 5 1 := Compact803006.verifiedAt 86 (by decide +kernel)
+theorem valid77 : SubRefute basis 236551 5 1 := Compact803006.verifiedAt 77 (by decide +kernel)
+theorem valid87 : SubRefute basis 371723 5 1 := Compact803006.verifiedAt 87 (by decide +kernel)
+theorem valid64 : SubRefute basis 369110027 5 1 := Compact803006.verifiedAt 64 (by decide +kernel)
+theorem valid98 : SubRefute basis 637553683 5 1 := Compact803006.verifiedAt 98 (by decide +kernel)
+theorem valid99 : SubRefute basis 709653 5 1 := Compact803006.verifiedAt 99 (by decide +kernel)
+theorem valid88 : SubRefute basis 844825 5 1 := Compact803006.verifiedAt 88 (by decide +kernel)
+theorem valid65 : SubRefute basis 436220941 5 1 := Compact803006.verifiedAt 65 (by decide +kernel)
+theorem valid103 : SubRefute basis 704664597 5 1 := Compact803006.verifiedAt 103 (by decide +kernel)
+end LaneObligation803006
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4005
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
-def cuts126 : List (Nat×Nat) := [(0x1e003def,10),(0x36006f7b,10),(0x360d837b,10),(0x360dec1b,10),(0x1a0035ad,8),(0x32006739,8),(0x1605816b,8),(0x16002d6b,8),(0x320ce419,8),(0x1e003c0f,8),(0x36006c1b,8),(0x3a00741d,8),(0x1a00340d,7),(0x32006419,7),(0x1e0781ef,9),(0x1e07bc0f,9),(0x360def60,9),(0x3a0ef41d,9),(0x1e07bde0,9),(0x3a0077bd,9),(0x3a0e83bd,9),(0x1605ad6b,9),(0x320ce739,9),(0x3e007c1f,9),(0x360def7b,10),(0x1e07bdef,10),(0x3e0f83ff,10),(0x3e0ffc1f,10),(0x3a0ef7bd,10),(0x3e0fffe0,10),(0x3e007fff,10),(0x340d035a,7),(0x26098273,7),(0x2609ce60,7),(0x2609cc13,7),(0x3600037b,7),(0x1c0701ce,7),(0x1e0001ef,7),(0xe001ce7,7),(0x26004e73,7)]
-def input126 := mkInpw basis 1041235967 369948726 cuts126
-abbrev rejects126 (s : St) := !noptF 1041235967 369948726 671287241 (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+15*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) 11 1 s.ls s.pz s.ws
-abbrev roots126 : List St := (input126.sublists.filter (okRoot (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+15*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (595990625*2^0+596523235*2^30+580012259*2^60+579479714*2^90+562702498*2^120+562436193*2^150+613566753*2^180+613566756*2^210) 11)).map
-    (fun l=>⟨0,Nat.sub (595990625*2^0+596523235*2^30+580012259*2^60+579479714*2^90+562702498*2^120+562436193*2^150+613566753*2^180+613566756*2^210) (sumC l),l⟩)
+namespace LaneObligation803006
+open Lanes
+def cuts139 : List (Nat×Nat) := [(0x3a0e801d,9),(0x1e07bc0f,10),(0x360dec1b,10),(0x3a0ef41d,10),(0x3a0e83bd,10),(0x3e0f83ff,11),(0x1e07bdef,11),(0x360def7b,11),(0x3e0ffc1f,11),(0x2e0bdef7,11),(0x3a0ef7bd,11),(0x39ce7,8),(0x5ad6b,8),(0x16002d6b,8),(0x26004e73,8),(0x1a0681ad,8),(0x320c8339,8),(0x1a06b40d,8),(0x320ce419,8),(0x1a06800d,7),(0x320c8019,7),(0x7bdef,9),(0x36006f7b,9),(0x2e0b82f7,9),(0xbdef7,9),(0xdef7b,9),(0x1e003def,9),(0x2e005ef7,9),(0x1e0781ef,9),(0x360d837b,9),(0x2e0bdc17,9),(0x360def60,9),(0x1e07bde0,9),(0x2e0bdee0,9),(0xe039ce7,9),(0x1605ad6b,9),(0x2609ce73,9),(0x1a06b5ad,9),(0x320ce739,9),(0x3e0f801f,9),(0x3e007fff,10),(0xfffff,10),(0x3e0fffe0,10),(0x2a0a82b5,7),(0x1e0001ef,7),(0x2e0002f7,7),(0xb82f7,7),(0xd837b,7),(0x7bc0f,7),(0x36006c1b,7),(0x781ef,7),(0x3600037b,7),(0x7bde0,7),(0x36006f60,7),(0x3def,7),(0x5ef7,7),(0x6f7b,7),(0x360dec00,7),(0x1e07bc00,7),(0x9ce73,7),(0xe001ce7,7),(0xe0380e7,7),(0x26098273,7),(0xbdc17,7),(0xdec1b,7),(0x1e003c0f,7),(0x2e005c17,7),(0x2a0ad415,7),(0x1605ac0b,7),(0x1605ad60,7),(0xe039ce0,7),(0xe039c07,7),(0x3a00741d,7),(0x2609ce60,7),(0xef41d,7),(0x2609cc13,7),(0x1e07800f,7),(0x360d801b,7),(0x2a0a8015,6),(0x39ce0,6),(0x5ad60,6),(0x16002d60,6),(0x26004e60,6),(0x380e7,6),(0x5816b,6),(0x6b40d,6),(0x1600016b,6),(0x26000273,6),(0x32006419,6),(0x1ce7,6),(0x2d6b,6),(0x4e73,6),(0x39c07,6),(0x5ac0b,6),(0x16002c0b,6),(0x26004c13,6),(0xad415,6),(0xce419,6),(0x1a00340d,6),(0x2a005415,6)]
+def input139 := mkInpw basis 1041235967 235533404 cuts139
+abbrev rejects139 (s : St) := !noptF 1041235967 235533404 805702563 (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+15*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210+545392672*2^240+545392672*2^270+545392672*2^300+545392672*2^330+545392672*2^360+545392672*2^390+545392672*2^420+545392672*2^450+545392672*2^480+545392672*2^510+545392672*2^540+545392672*2^570) 12 1 s.ls s.pz s.ws
+abbrev roots139 : List St := (input139.sublists.filter (okRoot (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+15*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210+545392672*2^240+545392672*2^270+545392672*2^300+545392672*2^330+545392672*2^360+545392672*2^390+545392672*2^420+545392672*2^450+545392672*2^480+545392672*2^510+545392672*2^540+545392672*2^570) (579479715*2^0+562436193*2^30+613566753*2^60+630343972*2^90+596523237*2^120+596523235*2^150+596523235*2^180+596523235*2^210+630597794*2^240+630610277*2^270+630610277*2^300+630610277*2^330+630610277*2^360+630610277*2^390+630610277*2^420+647649637*2^450+647653798*2^480+647653798*2^510+647653798*2^540+647653798*2^570) 12)).map
+    (fun l=>⟨0,Nat.sub (579479715*2^0+562436193*2^30+613566753*2^60+630343972*2^90+596523237*2^120+596523235*2^150+596523235*2^180+596523235*2^210+630597794*2^240+630610277*2^270+630610277*2^300+630610277*2^330+630610277*2^360+630610277*2^390+630610277*2^420+647649637*2^450+647653798*2^480+647653798*2^510+647653798*2^540+647653798*2^570) (sumC l),l⟩)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem config126 : checkNode basis 1041235967 369948726 671287241 (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+15*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (595990625*2^0+596523235*2^30+580012259*2^60+579479714*2^90+562702498*2^120+562436193*2^150+613566753*2^180+613566756*2^210) 11 cuts126 input126=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem dead126 : roots126.all rejects126=true := by decide +kernel
-theorem valid126 : SubRefute basis 1041235967 11 1 := prove_submat basis config126 (ball_cons valid19 (ball_cons valid33 (ball_cons valid44 (ball_cons valid48 (ball_cons valid6 (ball_cons valid26 (ball_cons valid36 (ball_cons valid12 (ball_cons valid45 (ball_cons valid13 (ball_cons valid27 (ball_cons valid49 (ball_cons valid5 (ball_cons valid25 (ball_cons valid55 (ball_cons valid56 (ball_cons valid60 (ball_cons valid61 (ball_cons valid72 (ball_cons valid73 (ball_cons valid77 (ball_cons valid99 (ball_cons valid100 (ball_cons valid101 (ball_cons valid102 (ball_cons valid103 (ball_cons valid108 (ball_cons valid109 (ball_cons valid110 (ball_cons valid115 (ball_cons valid116 (ball_cons valid117 (ball_cons valid118 (ball_cons valid119 (ball_cons valid120 (ball_cons valid121 (ball_cons valid122 (ball_cons valid123 (ball_cons valid124 (ball_cons valid125 (ball_nil))))))))))))))))))))))))))))))))))))))))) dead126
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4005
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000
-theorem valid238 : PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.SubRefute basis 1073741823 12 1 := TwoFaces.fromFaces PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4041.valid120 PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation4005.valid126
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation2000
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
-def basis : Domain := ⟨30,239727708,[69273666, 138547332, 277094664, 554189328, 31, 992, 31744, 1015808, 32505856, 1040187392]⟩
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
-def basis : Domain := ⟨30,239727708,[69273666, 138547332, 277094664, 554189328, 31, 992, 31744, 1015808, 1040187392]⟩
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.TwoFaces
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
-abbrev base := PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.basis
-def cell : Nat := 1073741823
-def goal : Nat := 239727708
-def opposite : Nat := 834014115
-def flags : Nat := 2^225-1
-def inputs := mkInpw base cell goal []
-def liveRoots : List St := (inputs.sublists.filter (okRoot flags 0 0 13)).map (fun l=>⟨0,0-sumC l,l⟩)
-def state (j : Fin 7) : St := liveRoots.getD j.val ⟨0,0,[]⟩
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem correct : checkNode base cell goal opposite flags 0 0 13 [] inputs=true := by decide +kernel
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem count : liveRoots.length=7 := by decide +kernel
-def canUse6 (s : St) : Prop :=
-    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 1041235967 (avM PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.basis 1041235967) (w &&& 1041235967)) ∧
-    1≤((s.ws.map W.tt).toFinset.filter (fun w=>isFlatOn 1041235967 w=true)).card
-theorem from6 (s : St) (fits : canUse6 s) (h : SubRefute PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.basis 1041235967 12 1) :
-    RootProof cell goal opposite flags 0 13 1 s := by
-  left
-  exact impossibleOnFace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.basis cell goal 1041235967 13 1 1 s (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) fits.1 fits.2 h
-def canUse1 (s : St) : Prop :=
-    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 33554431 (avM PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.basis 33554431) (w &&& 33554431)) ∧
-    1≤((s.ws.map W.tt).toFinset.filter (fun w=>isFlatOn 33554431 w=true)).card
-theorem from1 (s : St) (fits : canUse1 s) (h : SubRefute PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.basis 33554431 12 1) :
-    RootProof cell goal opposite flags 0 13 1 s := by
-  left
-  exact impossibleOnFace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.basis cell goal 33554431 13 1 1 s (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) fits.1 fits.2 h
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cover : ∀j : Fin 7,canUse6 (state j) ∨ canUse1 (state j) := by
-  unfold canUse6 canUse1 inAvailM
-  decide +kernel
-theorem fromFaces
-    (h6 : SubRefute PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.basis 1041235967 12 1)
-    (h1 : SubRefute PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.basis 33554431 12 1)
-    : SubRefute base cell 13 1 := by
-  apply proveFromStocks base correct (by simp)
-  change ∀s∈liveRoots,RootProof cell goal opposite flags 0 13 1 s
-  intro s hs
-  obtain ⟨i,hi,eq⟩:=List.getElem_of_mem hs
-  let j : Fin 7 := ⟨i,by rw [count] at hi;exact hi⟩
-  have e : state j=s := by change liveRoots.getD i _=s;rw [List.getD_eq_getElem _ _ hi,eq]
-  rw [←e]
-  rcases cover j with leftCase|rightCase
-  · exact from6 _ leftCase h6
-  · exact from1 _ rightCase h1
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401.TwoFaces
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-abbrev domain := PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.basis
-def table : List Entry := [
-⟨0x28005,3,[]⟩,
-⟨0x48009,3,[]⟩,
-⟨0x12000009,3,[]⟩,
-⟨0x6800d,4,[]⟩,
-⟨0x1a00000d,4,[]⟩,
-⟨0x1a06800d,6,[(0x28005,4),(0x48009,4),(0x12000009,4),(0x6800d,5),(0x1a00000d,5)]⟩,
-⟨0x22000011,3,[]⟩,
-⟨0x32000019,4,[]⟩,
-⟨0xc8019,4,[]⟩,
-⟨0x320c8019,6,[(0x48009,4),(0x12000009,4),(0x22000011,4),(0x32000019,5),(0xc8019,5)]⟩,
-⟨0xa8015,4,[]⟩,
-⟨0x2a000015,4,[]⟩,
-⟨0x3a0e801d,8,[(0x1a06800d,7),(0x320c8019,7),(0x28005,4),(0x48009,4),(0x12000009,4),(0x22000011,4),(0x6800d,5),(0x32000019,5),(0xa8015,5),(0xc8019,5),(0x1a00000d,5),(0x2a000015,5)]⟩,
-⟨0x1a0681ad,7,[(0x1a06800d,7),(0x28005,4),(0x48009,4),(0x12000009,4),(0x6800d,5)]⟩,
-⟨0x320c8339,7,[(0x320c8019,7),(0x48009,4),(0x12000009,4),(0x22000011,4),(0x32000019,5)]⟩,
-⟨0xa028005,4,[]⟩,
-⟨0x3a0e83bd,9,[(0x3a0e801d,9),(0x1a06800d,7),(0x320c8019,7),(0x1a0681ad,8),(0x320c8339,8),(0x6800d,5),(0x32000019,5),(0xa8015,5),(0xc8019,5),(0x1a00000d,5),(0x2a000015,5),(0xa028005,5)]⟩,
-⟨0xc60,3,[]⟩,
-⟨0x18c60,4,[]⟩,
-⟨0x29405,4,[]⟩,
-⟨0x39ce0,5,[]⟩,
-⟨0x39ce7,7,[(0xc60,4),(0x28005,4),(0x18c60,5),(0x29405,5),(0x39ce0,6)]⟩,
-⟨0x4a409,4,[]⟩,
-⟨0x5ad60,5,[]⟩,
-⟨0x5ad6b,7,[(0xc60,4),(0x48009,4),(0x18c60,5),(0x4a409,5),(0x5ad60,6)]⟩,
-⟨0x6000c60,4,[]⟩,
-⟨0x12002409,4,[]⟩,
-⟨0x16002d60,5,[]⟩,
-⟨0x16002d6b,7,[(0xc60,4),(0x12000009,4),(0x6000c60,5),(0x12002409,5),(0x16002d60,6)]⟩,
-⟨0x22004411,4,[]⟩,
-⟨0x26004e60,5,[]⟩,
-⟨0x26004e73,7,[(0xc60,4),(0x22000011,4),(0x6000c60,5),(0x22004411,5),(0x26004e60,6)]⟩,
-⟨0x1a06b40d,7,[(0x1a06800d,7),(0x28005,4),(0x48009,4),(0x12000009,4),(0x6800d,5)]⟩,
-⟨0x320ce419,7,[(0x320c8019,7),(0x48009,4),(0x12000009,4),(0x22000011,4),(0x32000019,5)]⟩,
-⟨0x380e7,5,[]⟩,
-⟨0x7bdef,8,[(0x39ce7,8),(0x5ad6b,8),(0x6800d,5),(0x18c60,5),(0x29405,5),(0x4a409,5),(0xc60,4),(0x28005,4),(0x48009,4),(0x39ce0,6),(0x5ad60,6),(0x380e7,6)]⟩,
-⟨0x1600016b,5,[]⟩,
-⟨0x36006f7b,8,[(0x16002d6b,8),(0x26004e73,8),(0x32000019,5),(0x6000c60,5),(0x12002409,5),(0x22004411,5),(0xc60,4),(0x12000009,4),(0x22000011,4),(0x16002d60,6),(0x26004e60,6),(0x1600016b,6)]⟩,
-⟨0x22088011,4,[]⟩,
-⟨0x2a0a8015,5,[]⟩,
-⟨0x26000273,5,[]⟩,
-⟨0x2a0a82b5,6,[(0x28005,4),(0x22000011,4),(0xa8015,5),(0x2a000015,5),(0xa028005,5)]⟩,
-⟨0x22000231,3,[]⟩,
-⟨0x26000013,3,[]⟩,
-⟨0x2e0002f7,6,[(0x22000011,4),(0x2a000015,5),(0x26000273,6),(0x22000231,4),(0x26000013,4)]⟩,
-⟨0x280a5,3,[]⟩,
-⟨0x38007,3,[]⟩,
-⟨0xb82f7,6,[(0x28005,4),(0xa8015,5),(0x380e7,6),(0x280a5,4),(0x38007,4)]⟩,
-⟨0x2e0b82f7,8,[(0xa8015,5),(0x2a000015,5),(0xa028005,5),(0x22088011,5),(0x28005,4),(0x22000011,4),(0x2a0a8015,6),(0x380e7,6),(0x26000273,6),(0x2a0a82b5,7),(0x2e0002f7,7),(0xb82f7,7)]⟩,
-⟨0x1ce7,5,[]⟩,
-⟨0x4e73,5,[]⟩,
-⟨0x39c07,5,[]⟩,
-⟨0xad415,5,[]⟩,
-⟨0xbdef7,8,[(0x39ce7,8),(0xa8015,5),(0x18c60,5),(0x29405,5),(0xc60,4),(0x28005,4),(0x39ce0,6),(0x380e7,6),(0x1ce7,6),(0x4e73,6),(0x39c07,6),(0xad415,6)]⟩,
-⟨0x5816b,5,[]⟩,
-⟨0x2d6b,5,[]⟩,
-⟨0x5ac0b,5,[]⟩,
-⟨0xce419,5,[]⟩,
-⟨0xdef7b,8,[(0x5ad6b,8),(0xc8019,5),(0x18c60,5),(0x4a409,5),(0xc60,4),(0x48009,4),(0x5ad60,6),(0x5816b,6),(0x2d6b,6),(0x4e73,6),(0x5ac0b,6),(0xce419,6)]⟩,
-⟨0x16002c0b,5,[]⟩,
-⟨0x1a00340d,5,[]⟩,
-⟨0x1e003def,8,[(0x16002d6b,8),(0x1a00000d,5),(0x6000c60,5),(0x12002409,5),(0xc60,4),(0x12000009,4),(0x16002d60,6),(0x1600016b,6),(0x1ce7,6),(0x2d6b,6),(0x16002c0b,6),(0x1a00340d,6)]⟩,
-⟨0x26004c13,5,[]⟩,
-⟨0x2a005415,5,[]⟩,
-⟨0x2e005ef7,8,[(0x26004e73,8),(0x2a000015,5),(0x6000c60,5),(0x22004411,5),(0xc60,4),(0x22000011,4),(0x26004e60,6),(0x26000273,6),(0x1ce7,6),(0x4e73,6),(0x26004c13,6),(0x2a005415,6)]⟩,
-⟨0x6b40d,5,[]⟩,
-⟨0x1e07bc0f,8,[(0x1a06800d,7),(0x1a06b40d,8),(0x6800d,5),(0x1a00000d,5),(0xa028005,5),(0x29405,5),(0x4a409,5),(0x12002409,5),(0x28005,4),(0x48009,4),(0x12000009,4),(0x6b40d,6)]⟩,
-⟨0x3a0ef41d,8,[(0x3a0e801d,9),(0x1a06800d,7),(0x320c8019,7),(0x1a06b40d,8),(0x320ce419,8),(0x6800d,5),(0x32000019,5),(0xa8015,5),(0xc8019,5),(0x1a00000d,5),(0x2a000015,5),(0xa028005,5)]⟩,
-⟨0x32006419,5,[]⟩,
-⟨0x360dec1b,8,[(0x320c8019,7),(0x320ce419,8),(0x32000019,5),(0xc8019,5),(0x4a409,5),(0x12002409,5),(0x22004411,5),(0x22088011,5),(0x48009,4),(0x12000009,4),(0x22000011,4),(0x32006419,6)]⟩,
-⟨0x12000129,3,[]⟩,
-⟨0x1600000b,3,[]⟩,
-⟨0x1e0001ef,6,[(0x12000009,4),(0x1a00000d,5),(0x1600016b,6),(0x12000129,4),(0x1600000b,4)]⟩,
-⟨0x1e0781ef,8,[(0x1a06800d,7),(0x1a0681ad,8),(0x6800d,5),(0x1a00000d,5),(0xa028005,5),(0x28005,4),(0x48009,4),(0x12000009,4),(0x380e7,6),(0x5816b,6),(0x1600016b,6),(0x1e0001ef,7)]⟩,
-⟨0x48129,3,[]⟩,
-⟨0x5800b,3,[]⟩,
-⟨0xd837b,6,[(0x48009,4),(0xc8019,5),(0x5816b,6),(0x48129,4),(0x5800b,4)]⟩,
-⟨0x360d837b,8,[(0x320c8019,7),(0x320c8339,8),(0x32000019,5),(0xc8019,5),(0x22088011,5),(0x48009,4),(0x12000009,4),(0x22000011,4),(0x5816b,6),(0x1600016b,6),(0x26000273,6),(0xd837b,7)]⟩,
-⟨0x2e0bdc17,8,[(0xa8015,5),(0x2a000015,5),(0xa028005,5),(0x29405,5),(0x22004411,5),(0x22088011,5),(0x28005,4),(0x22000011,4),(0x2a0a8015,6),(0x39c07,6),(0x26004c13,6),(0xad415,6)]⟩,
-⟨0x32000000,1,[]⟩,
-⟨0x36006f60,6,[(0xc60,4),(0x6000c60,5),(0x16002d60,6),(0x26004e60,6),(0x32000000,2)]⟩,
-⟨0x5ac00,3,[]⟩,
-⟨0x16002c00,3,[]⟩,
-⟨0x26004c00,3,[]⟩,
-⟨0x1605ac00,4,[]⟩,
-⟨0x360dec00,6,[(0x32000000,2),(0x5ac00,4),(0x16002c00,4),(0x26004c00,4),(0x1605ac00,5)]⟩,
-⟨0x1605ad60,6,[(0xc60,4),(0x18c60,5),(0x6000c60,5),(0x5ad60,6),(0x16002d60,6)]⟩,
-⟨0x2609ce60,6,[(0xc60,4),(0x18c60,5),(0x6000c60,5),(0x26004e60,6),(0x26004c00,4)]⟩,
-⟨0x360def60,8,[(0x18c60,5),(0x6000c60,5),(0xc60,4),(0x5ad60,6),(0x16002d60,6),(0x26004e60,6),(0x36006f60,7),(0x360dec00,7),(0x1605ad60,7),(0x2609ce60,7),(0x5ac00,4),(0x16002c00,4)]⟩,
-⟨0x68000,1,[]⟩,
-⟨0x7bde0,6,[(0xc60,4),(0x18c60,5),(0x39ce0,6),(0x5ad60,6),(0x68000,2)]⟩,
-⟨0x39c00,3,[]⟩,
-⟨0x1e07bc00,6,[(0x68000,2),(0x39c00,4),(0x5ac00,4),(0x16002c00,4),(0x1605ac00,5)]⟩,
-⟨0xe039ce0,6,[(0xc60,4),(0x18c60,5),(0x6000c60,5),(0x39ce0,6),(0x39c00,4)]⟩,
-⟨0x1e07bde0,8,[(0x18c60,5),(0x6000c60,5),(0xc60,4),(0x39ce0,6),(0x5ad60,6),(0x16002d60,6),(0x7bde0,7),(0x1e07bc00,7),(0x1605ad60,7),(0xe039ce0,7),(0x39c00,4),(0x5ac00,4)]⟩,
-⟨0x2a0a8000,3,[]⟩,
-⟨0x1ce0,3,[]⟩,
-⟨0x4e60,3,[]⟩,
-⟨0x2e0bdee0,8,[(0x18c60,5),(0x6000c60,5),(0xc60,4),(0x39ce0,6),(0x26004e60,6),(0xe039ce0,7),(0x2609ce60,7),(0x39c00,4),(0x26004c00,4),(0x2a0a8000,4),(0x1ce0,4),(0x4e60,4)]⟩,
-⟨0xc63,3,[]⟩,
-⟨0xe001ce7,6,[(0xc60,4),(0x6000c60,5),(0x1ce7,6),(0xc63,4),(0x1ce0,4)]⟩,
-⟨0xe039ce7,8,[(0x39ce7,8),(0x18c60,5),(0x6000c60,5),(0xa028005,5),(0x29405,5),(0xc60,4),(0x28005,4),(0x39ce0,6),(0x380e7,6),(0x1ce7,6),(0x39c07,6),(0xe001ce7,7)]⟩,
-⟨0x1605ad6b,8,[(0x5ad6b,8),(0x16002d6b,8),(0x18c60,5),(0x6000c60,5),(0x4a409,5),(0x12002409,5),(0xc60,4),(0x48009,4),(0x12000009,4),(0x5ad60,6),(0x16002d60,6),(0x5816b,6)]⟩,
-⟨0x9ce73,6,[(0xc60,4),(0x18c60,5),(0x4e73,6),(0xc63,4),(0x4e60,4)]⟩,
-⟨0x2609ce73,8,[(0x26004e73,8),(0x18c60,5),(0x6000c60,5),(0x22004411,5),(0x22088011,5),(0xc60,4),(0x22000011,4),(0x26004e60,6),(0x26000273,6),(0x4e73,6),(0x26004c13,6),(0x9ce73,7)]⟩,
-⟨0x1a06b5ad,8,[(0x1a06800d,7),(0x1a0681ad,8),(0x1a06b40d,8),(0x6800d,5),(0x1a00000d,5),(0xa028005,5),(0x29405,5),(0x4a409,5),(0x12002409,5),(0x28005,4),(0x48009,4),(0x12000009,4)]⟩,
-⟨0x320ce739,8,[(0x320c8019,7),(0x320c8339,8),(0x320ce419,8),(0x32000019,5),(0xc8019,5),(0x4a409,5),(0x12002409,5),(0x22004411,5),(0x22088011,5),(0x48009,4),(0x12000009,4),(0x22000011,4)]⟩,
-⟨0x3e0f801f,8,[(0x3a0e801d,9),(0x1a06800d,7),(0x320c8019,7),(0x6800d,5),(0x32000019,5),(0xa8015,5),(0xc8019,5),(0x1a00000d,5),(0x2a000015,5),(0xa028005,5),(0x22088011,5),(0x28005,4)]⟩,
-⟨0x3e0f83ff,9,[(0x3a0e801d,9),(0x3a0e83bd,10),(0x1a06800d,7),(0x320c8019,7),(0x1a0681ad,8),(0x320c8339,8),(0x2e0b82f7,9),(0x1e0781ef,9),(0x360d837b,9),(0x3e0f801f,9),(0x2a0a8015,6),(0x380e7,6)]⟩,
-⟨0x1e07bdef,9,[(0x1a06800d,7),(0x39ce7,8),(0x5ad6b,8),(0x16002d6b,8),(0x1a0681ad,8),(0x1a06b40d,8),(0x7bdef,9),(0x1e003def,9),(0x1e07bc0f,9),(0x1e0781ef,9),(0x1e07bde0,9),(0xe039ce7,9)]⟩,
-⟨0x360def7b,9,[(0x320c8019,7),(0x5ad6b,8),(0x16002d6b,8),(0x26004e73,8),(0x320c8339,8),(0x320ce419,8),(0x36006f7b,9),(0xdef7b,9),(0x360dec1b,9),(0x360d837b,9),(0x360def60,9),(0x1605ad6b,9)]⟩,
-⟨0x3e0ffc1f,9,[(0x3a0e801d,9),(0x1a06800d,7),(0x320c8019,7),(0x1a06b40d,8),(0x320ce419,8),(0x1e07bc0f,9),(0x3a0ef41d,9),(0x360dec1b,9),(0x2e0bdc17,9),(0x3e0f801f,9),(0x2a0a8015,6),(0x6b40d,6)]⟩,
-⟨0x2e0bdef7,9,[(0x39ce7,8),(0x26004e73,8),(0x2e0b82f7,9),(0xbdef7,9),(0x2e005ef7,9),(0x2e0bdc17,9),(0x2e0bdee0,9),(0xe039ce7,9),(0x2609ce73,9),(0x2a0a8015,6),(0x39ce0,6),(0x26004e60,6)]⟩,
-⟨0x3a0ef7bd,9,[(0x3a0e801d,9),(0x3a0e83bd,10),(0x1a06800d,7),(0x320c8019,7),(0x1a0681ad,8),(0x320c8339,8),(0x1a06b40d,8),(0x320ce419,8),(0x3a0ef41d,9),(0x1a06b5ad,9),(0x320ce739,9),(0x2a0a8015,6)]⟩]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem connected : linked [] table=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part0Size7 : (((table.drop 0).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part7Size7 : (((table.drop 7).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part14Size7 : (((table.drop 14).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part21Size7 : (((table.drop 21).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part28Size7 : (((table.drop 28).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part35Size7 : (((table.drop 35).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part42Size7 : (((table.drop 42).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part49Size7 : (((table.drop 49).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part56Size7 : (((table.drop 56).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part63Size7 : (((table.drop 63).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part70Size7 : (((table.drop 70).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part77Size7 : (((table.drop 77).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part84Size7 : (((table.drop 84).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part91Size7 : (((table.drop 91).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part98Size7 : (((table.drop 98).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part105Size7 : (((table.drop 105).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part112Size2 : (((table.drop 112).take 2).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem allVerified : table.all (nodeOK domain)=true := by
-  have h114 : (table.drop 114).all (nodeOK domain)=true := by decide +kernel
-  have h112:=all_next table (nodeOK domain) 112 2 part112Size2 h114
-  have h105:=all_next table (nodeOK domain) 105 7 part105Size7 h112
-  have h98:=all_next table (nodeOK domain) 98 7 part98Size7 h105
-  have h91:=all_next table (nodeOK domain) 91 7 part91Size7 h98
-  have h84:=all_next table (nodeOK domain) 84 7 part84Size7 h91
-  have h77:=all_next table (nodeOK domain) 77 7 part77Size7 h84
-  have h70:=all_next table (nodeOK domain) 70 7 part70Size7 h77
-  have h63:=all_next table (nodeOK domain) 63 7 part63Size7 h70
-  have h56:=all_next table (nodeOK domain) 56 7 part56Size7 h63
-  have h49:=all_next table (nodeOK domain) 49 7 part49Size7 h56
-  have h42:=all_next table (nodeOK domain) 42 7 part42Size7 h49
-  have h35:=all_next table (nodeOK domain) 35 7 part35Size7 h42
-  have h28:=all_next table (nodeOK domain) 28 7 part28Size7 h35
-  have h21:=all_next table (nodeOK domain) 21 7 part21Size7 h28
-  have h14:=all_next table (nodeOK domain) 14 7 part14Size7 h21
-  have h7:=all_next table (nodeOK domain) 7 7 part7Size7 h14
-  have h0:=all_next table (nodeOK domain) 0 7 part0Size7 h7
-  simpa only [List.drop_zero] using h0
-theorem verifiedAt (j : Nat) (h : j<table.length) : SubRefute domain (table[j].mask) (table[j].budget) 1 :=
-  derive domain table [] (by simp) connected allVerified _ (List.getElem_mem h)
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
-theorem valid12 : SubRefute basis 974028829 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 12 (by decide +kernel)
-theorem valid16 : SubRefute basis 974029757 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 16 (by decide +kernel)
-theorem valid21 : SubRefute basis 236775 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 21 (by decide +kernel)
-theorem valid24 : SubRefute basis 372075 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 24 (by decide +kernel)
-theorem valid28 : SubRefute basis 369110379 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 28 (by decide +kernel)
-theorem valid31 : SubRefute basis 637554291 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 31 (by decide +kernel)
-theorem valid13 : SubRefute basis 436634029 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 13 (by decide +kernel)
-theorem valid14 : SubRefute basis 839680825 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 14 (by decide +kernel)
-theorem valid32 : SubRefute basis 436646925 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 32 (by decide +kernel)
-theorem valid33 : SubRefute basis 839705625 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 33 (by decide +kernel)
-theorem valid5 : SubRefute basis 436633613 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 5 (by decide +kernel)
-theorem valid9 : SubRefute basis 839680025 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 9 (by decide +kernel)
-theorem valid35 : SubRefute basis 507375 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 35 (by decide +kernel)
-theorem valid37 : SubRefute basis 905998203 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 37 (by decide +kernel)
-theorem valid48 : SubRefute basis 772506359 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 48 (by decide +kernel)
-theorem valid53 : SubRefute basis 777975 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 53 (by decide +kernel)
-theorem valid58 : SubRefute basis 913275 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 58 (by decide +kernel)
-theorem valid61 : SubRefute basis 503332335 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 61 (by decide +kernel)
-theorem valid64 : SubRefute basis 771776247 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 64 (by decide +kernel)
-theorem valid66 : SubRefute basis 503823375 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 66 (by decide +kernel)
-theorem valid67 : SubRefute basis 974058525 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 67 (by decide +kernel)
-theorem valid69 : SubRefute basis 906882075 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 69 (by decide +kernel)
-theorem valid73 : SubRefute basis 503808495 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 73 (by decide +kernel)
-theorem valid77 : SubRefute basis 906855291 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 77 (by decide +kernel)
-theorem valid78 : SubRefute basis 772529175 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 78 (by decide +kernel)
-theorem valid88 : SubRefute basis 906882912 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 88 (by decide +kernel)
-theorem valid94 : SubRefute basis 503823840 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 94 (by decide +kernel)
-theorem valid98 : SubRefute basis 772529888 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 98 (by decide +kernel)
-theorem valid101 : SubRefute basis 235117799 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 101 (by decide +kernel)
-theorem valid102 : SubRefute basis 369470827 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 102 (by decide +kernel)
-theorem valid104 : SubRefute basis 638176883 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 104 (by decide +kernel)
-theorem valid105 : SubRefute basis 436647341 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 105 (by decide +kernel)
-theorem valid106 : SubRefute basis 839706425 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 106 (by decide +kernel)
-theorem valid107 : SubRefute basis 1041203231 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 107 (by decide +kernel)
-theorem valid108 : SubRefute basis 1041204223 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 108 (by decide +kernel)
-theorem valid109 : SubRefute basis 503823855 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 109 (by decide +kernel)
-theorem valid110 : SubRefute basis 906882939 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 110 (by decide +kernel)
-theorem valid111 : SubRefute basis 1041234975 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 111 (by decide +kernel)
-theorem valid112 : SubRefute basis 772529911 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 112 (by decide +kernel)
-theorem valid113 : SubRefute basis 974059453 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3006.verifiedAt 113 (by decide +kernel)
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
-def cuts114 : List (Nat×Nat) := [(0x3a0e801d,9),(0x3a0e83bd,10),(0x39ce7,8),(0x5ad6b,8),(0x16002d6b,8),(0x26004e73,8),(0x1a0681ad,8),(0x320c8339,8),(0x1a06b40d,8),(0x320ce419,8),(0x1a06800d,7),(0x320c8019,7),(0x7bdef,9),(0x36006f7b,9),(0x2e0b82f7,9),(0xbdef7,9),(0xdef7b,9),(0x1e003def,9),(0x2e005ef7,9),(0x1e07bc0f,9),(0x3a0ef41d,9),(0x360dec1b,9),(0x1e0781ef,9),(0x360d837b,9),(0x2e0bdc17,9),(0x360def60,9),(0x1e07bde0,9),(0x2e0bdee0,9),(0xe039ce7,9),(0x1605ad6b,9),(0x2609ce73,9),(0x1a06b5ad,9),(0x320ce739,9),(0x3e0f801f,9),(0x3e0f83ff,10),(0x1e07bdef,10),(0x360def7b,10),(0x3e0ffc1f,10),(0x2e0bdef7,10),(0x3a0ef7bd,10)]
-def input114 := mkInpw basis 1041235967 235533404 cuts114
-abbrev rejects114 (s : St) := !noptF 1041235967 235533404 805702563 (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+15*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) 12 1 s.ls s.pz s.ws
-abbrev roots114 : List St := (input114.sublists.filter (okRoot (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+15*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (613566627*2^0+613566756*2^30+596523365*2^60+596523235*2^90+596523235*2^120+596523235*2^150+579746019*2^180+579479714*2^210) 12)).map
-    (fun l=>⟨0,Nat.sub (613566627*2^0+613566756*2^30+596523365*2^60+596523235*2^90+596523235*2^120+596523235*2^150+579746019*2^180+579479714*2^210) (sumC l),l⟩)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem config114 : checkNode basis 1041235967 235533404 805702563 (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+15*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (613566627*2^0+613566756*2^30+596523365*2^60+596523235*2^90+596523235*2^120+596523235*2^150+579746019*2^180+579479714*2^210) 12 cuts114 input114=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+theorem config139 : checkNode basis 1041235967 235533404 805702563 (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+15*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210+545392672*2^240+545392672*2^270+545392672*2^300+545392672*2^330+545392672*2^360+545392672*2^390+545392672*2^420+545392672*2^450+545392672*2^480+545392672*2^510+545392672*2^540+545392672*2^570) (579479715*2^0+562436193*2^30+613566753*2^60+630343972*2^90+596523237*2^120+596523235*2^150+596523235*2^180+596523235*2^210+630597794*2^240+630610277*2^270+630610277*2^300+630610277*2^330+630610277*2^360+630610277*2^390+630610277*2^420+647649637*2^450+647653798*2^480+647653798*2^510+647653798*2^540+647653798*2^570) 12 cuts139 input139=true := by decide +kernel
+end LaneObligation803006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 def cell : Nat := 1041235967
 def goal : Nat := 235533404
 def opposite : Nat := 805702563
 def flags : Nat := 2^154-1
-def guard : Nat := packedGuard 40
+def guard : Nat := packedGuard 100
 def reject (k nu : Nat) (s : St) := !noptF cell goal opposite flags guard k nu s.ls s.pz s.ws
-def initial := roots114
+def initial := roots139
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem agrees : rejects114=reject 12 1 := rfl
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem agrees : rejects139=reject 12 1 := rfl
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114At0N1 : (((initial).drop 0).take 1).all (reject 12 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139At0N1 : (((initial).drop 0).take 1).all (reject 12 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114At1N1 : (((initial).drop 1).take 1).all (reject 12 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139At1N1 : (((initial).drop 1).take 1).all (reject 12 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+def R803006N139State2Stock := ((initial).drop 2).take 1
+def R803006N139State2Binary := R803006N139State2Stock.flatMap (kidsLB cell flags guard 11)
+def R803006N139State2Unary := R803006N139State2Stock.flatMap (kidsLU cell flags guard 11)
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114At3N1 : (((initial).drop 3).take 1).all (reject 12 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State2BinaryAt0N3 : (((R803006N139State2Binary).drop 0).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114At4N1 : (((initial).drop 4).take 1).all (reject 12 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State2BinaryAt3N3 : (((R803006N139State2Binary).drop 3).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-def R3006N114State2Stock := ((initial).drop 2).take 1
-def R3006N114State2Binary := R3006N114State2Stock.flatMap (kidsLB cell flags guard 11)
-def R3006N114State2Unary := R3006N114State2Stock.flatMap (kidsLU cell flags guard 11)
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt0N3 : (((R3006N114State2Binary).drop 0).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State2BinaryAt6N3 : (((R803006N139State2Binary).drop 6).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt3N3 : (((R3006N114State2Binary).drop 3).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State2BinaryAt9N3 : (((R803006N139State2Binary).drop 9).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt6N3 : (((R3006N114State2Binary).drop 6).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State2BinaryAt12N3 : (((R803006N139State2Binary).drop 12).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt9N3 : (((R3006N114State2Binary).drop 9).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State2BinaryAt15N3 : (((R803006N139State2Binary).drop 15).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt12N3 : (((R3006N114State2Binary).drop 12).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State2BinaryAt18N2 : (((R803006N139State2Binary).drop 18).take 2).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt15N3 : (((R3006N114State2Binary).drop 15).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt18N3 : (((R3006N114State2Binary).drop 18).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt21N3 : (((R3006N114State2Binary).drop 21).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt24N3 : (((R3006N114State2Binary).drop 24).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt27N3 : (((R3006N114State2Binary).drop 27).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt30N3 : (((R3006N114State2Binary).drop 30).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt33N3 : (((R3006N114State2Binary).drop 33).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt36N3 : (((R3006N114State2Binary).drop 36).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt39N3 : (((R3006N114State2Binary).drop 39).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt42N3 : (((R3006N114State2Binary).drop 42).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt45N3 : (((R3006N114State2Binary).drop 45).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryAt48N3 : (((R3006N114State2Binary).drop 48).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2BinaryDone : (R3006N114State2Binary).all (reject 11 1)=true := by
-  have tail51 : ((R3006N114State2Binary).drop 51).all (reject 11 1)=true := by decide +kernel
-  have tail48:=all_next (R3006N114State2Binary) (reject 11 1) 48 3 R3006N114State2BinaryAt48N3 tail51
-  have tail45:=all_next (R3006N114State2Binary) (reject 11 1) 45 3 R3006N114State2BinaryAt45N3 tail48
-  have tail42:=all_next (R3006N114State2Binary) (reject 11 1) 42 3 R3006N114State2BinaryAt42N3 tail45
-  have tail39:=all_next (R3006N114State2Binary) (reject 11 1) 39 3 R3006N114State2BinaryAt39N3 tail42
-  have tail36:=all_next (R3006N114State2Binary) (reject 11 1) 36 3 R3006N114State2BinaryAt36N3 tail39
-  have tail33:=all_next (R3006N114State2Binary) (reject 11 1) 33 3 R3006N114State2BinaryAt33N3 tail36
-  have tail30:=all_next (R3006N114State2Binary) (reject 11 1) 30 3 R3006N114State2BinaryAt30N3 tail33
-  have tail27:=all_next (R3006N114State2Binary) (reject 11 1) 27 3 R3006N114State2BinaryAt27N3 tail30
-  have tail24:=all_next (R3006N114State2Binary) (reject 11 1) 24 3 R3006N114State2BinaryAt24N3 tail27
-  have tail21:=all_next (R3006N114State2Binary) (reject 11 1) 21 3 R3006N114State2BinaryAt21N3 tail24
-  have tail18:=all_next (R3006N114State2Binary) (reject 11 1) 18 3 R3006N114State2BinaryAt18N3 tail21
-  have tail15:=all_next (R3006N114State2Binary) (reject 11 1) 15 3 R3006N114State2BinaryAt15N3 tail18
-  have tail12:=all_next (R3006N114State2Binary) (reject 11 1) 12 3 R3006N114State2BinaryAt12N3 tail15
-  have tail9:=all_next (R3006N114State2Binary) (reject 11 1) 9 3 R3006N114State2BinaryAt9N3 tail12
-  have tail6:=all_next (R3006N114State2Binary) (reject 11 1) 6 3 R3006N114State2BinaryAt6N3 tail9
-  have tail3:=all_next (R3006N114State2Binary) (reject 11 1) 3 3 R3006N114State2BinaryAt3N3 tail6
-  have tail0:=all_next (R3006N114State2Binary) (reject 11 1) 0 3 R3006N114State2BinaryAt0N3 tail3
+theorem R803006N139State2BinaryDone : (R803006N139State2Binary).all (reject 11 1)=true := by
+  have tail20 : ((R803006N139State2Binary).drop 20).all (reject 11 1)=true := by decide +kernel
+  have tail18:=all_next (R803006N139State2Binary) (reject 11 1) 18 2 R803006N139State2BinaryAt18N2 tail20
+  have tail15:=all_next (R803006N139State2Binary) (reject 11 1) 15 3 R803006N139State2BinaryAt15N3 tail18
+  have tail12:=all_next (R803006N139State2Binary) (reject 11 1) 12 3 R803006N139State2BinaryAt12N3 tail15
+  have tail9:=all_next (R803006N139State2Binary) (reject 11 1) 9 3 R803006N139State2BinaryAt9N3 tail12
+  have tail6:=all_next (R803006N139State2Binary) (reject 11 1) 6 3 R803006N139State2BinaryAt6N3 tail9
+  have tail3:=all_next (R803006N139State2Binary) (reject 11 1) 3 3 R803006N139State2BinaryAt3N3 tail6
+  have tail0:=all_next (R803006N139State2Binary) (reject 11 1) 0 3 R803006N139State2BinaryAt0N3 tail3
   simpa only [List.drop_zero] using tail0
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State2UnaryAt0N3 : (((R3006N114State2Unary).drop 0).take 3).all (reject 11 0)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State2UnaryAt0N3 : (((R803006N139State2Unary).drop 0).take 3).all (reject 11 0)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State2UnaryAt3N3 : (((R3006N114State2Unary).drop 3).take 3).all (reject 11 0)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2UnaryAt6N2 : (((R3006N114State2Unary).drop 6).take 2).all (reject 11 0)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State2UnaryDone : (R3006N114State2Unary).all (reject 11 0)=true := by
-  have tail8 : ((R3006N114State2Unary).drop 8).all (reject 11 0)=true := by decide +kernel
-  have tail6:=all_next (R3006N114State2Unary) (reject 11 0) 6 2 R3006N114State2UnaryAt6N2 tail8
-  have tail3:=all_next (R3006N114State2Unary) (reject 11 0) 3 3 R3006N114State2UnaryAt3N3 tail6
-  have tail0:=all_next (R3006N114State2Unary) (reject 11 0) 0 3 R3006N114State2UnaryAt0N3 tail3
+theorem R803006N139State2UnaryDone : (R803006N139State2Unary).all (reject 11 0)=true := by
+  have tail3 : ((R803006N139State2Unary).drop 3).all (reject 11 0)=true := by decide +kernel
+  have tail0:=all_next (R803006N139State2Unary) (reject 11 0) 0 3 R803006N139State2UnaryAt0N3 tail3
   simpa only [List.drop_zero] using tail0
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114At2N1Expanded : (R3006N114State2Stock).all (reject 12 1)=true := by
-  apply expand_refute cell goal opposite flags guard 9 1 R3006N114State2Stock (by decide +kernel)
-  · exact R3006N114State2BinaryDone
-  · exact R3006N114State2UnaryDone
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139At2N1Expanded : (R803006N139State2Stock).all (reject 12 1)=true := by
+  apply expand_refute cell goal opposite flags guard 9 1 R803006N139State2Stock (by decide +kernel)
+  · exact R803006N139State2BinaryDone
+  · exact R803006N139State2UnaryDone
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-def R3006N114State5Stock := ((initial).drop 5).take 1
-def R3006N114State5Binary := R3006N114State5Stock.flatMap (kidsLB cell flags guard 11)
-def R3006N114State5Unary := R3006N114State5Stock.flatMap (kidsLU cell flags guard 11)
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt0N3 : (((R3006N114State5Binary).drop 0).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139At3N1 : (((initial).drop 3).take 1).all (reject 12 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+def R803006N139State4Stock := ((initial).drop 4).take 1
+def R803006N139State4Binary := R803006N139State4Stock.flatMap (kidsLB cell flags guard 11)
+def R803006N139State4Unary := R803006N139State4Stock.flatMap (kidsLU cell flags guard 11)
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt3N3 : (((R3006N114State5Binary).drop 3).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State4BinaryAt0N3 : (((R803006N139State4Binary).drop 0).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt6N3 : (((R3006N114State5Binary).drop 6).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State4BinaryAt3N3 : (((R803006N139State4Binary).drop 3).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt9N3 : (((R3006N114State5Binary).drop 9).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State4BinaryAt6N3 : (((R803006N139State4Binary).drop 6).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt12N3 : (((R3006N114State5Binary).drop 12).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State4BinaryAt9N3 : (((R803006N139State4Binary).drop 9).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt15N3 : (((R3006N114State5Binary).drop 15).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State4BinaryAt12N3 : (((R803006N139State4Binary).drop 12).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt18N3 : (((R3006N114State5Binary).drop 18).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State4BinaryAt15N1 : (((R803006N139State4Binary).drop 15).take 1).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt21N3 : (((R3006N114State5Binary).drop 21).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt24N3 : (((R3006N114State5Binary).drop 24).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt27N3 : (((R3006N114State5Binary).drop 27).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt30N3 : (((R3006N114State5Binary).drop 30).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt33N3 : (((R3006N114State5Binary).drop 33).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt36N3 : (((R3006N114State5Binary).drop 36).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt39N3 : (((R3006N114State5Binary).drop 39).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt42N3 : (((R3006N114State5Binary).drop 42).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt45N3 : (((R3006N114State5Binary).drop 45).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt48N3 : (((R3006N114State5Binary).drop 48).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt51N3 : (((R3006N114State5Binary).drop 51).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryAt54N1 : (((R3006N114State5Binary).drop 54).take 1).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5BinaryDone : (R3006N114State5Binary).all (reject 11 1)=true := by
-  have tail55 : ((R3006N114State5Binary).drop 55).all (reject 11 1)=true := by decide +kernel
-  have tail54:=all_next (R3006N114State5Binary) (reject 11 1) 54 1 R3006N114State5BinaryAt54N1 tail55
-  have tail51:=all_next (R3006N114State5Binary) (reject 11 1) 51 3 R3006N114State5BinaryAt51N3 tail54
-  have tail48:=all_next (R3006N114State5Binary) (reject 11 1) 48 3 R3006N114State5BinaryAt48N3 tail51
-  have tail45:=all_next (R3006N114State5Binary) (reject 11 1) 45 3 R3006N114State5BinaryAt45N3 tail48
-  have tail42:=all_next (R3006N114State5Binary) (reject 11 1) 42 3 R3006N114State5BinaryAt42N3 tail45
-  have tail39:=all_next (R3006N114State5Binary) (reject 11 1) 39 3 R3006N114State5BinaryAt39N3 tail42
-  have tail36:=all_next (R3006N114State5Binary) (reject 11 1) 36 3 R3006N114State5BinaryAt36N3 tail39
-  have tail33:=all_next (R3006N114State5Binary) (reject 11 1) 33 3 R3006N114State5BinaryAt33N3 tail36
-  have tail30:=all_next (R3006N114State5Binary) (reject 11 1) 30 3 R3006N114State5BinaryAt30N3 tail33
-  have tail27:=all_next (R3006N114State5Binary) (reject 11 1) 27 3 R3006N114State5BinaryAt27N3 tail30
-  have tail24:=all_next (R3006N114State5Binary) (reject 11 1) 24 3 R3006N114State5BinaryAt24N3 tail27
-  have tail21:=all_next (R3006N114State5Binary) (reject 11 1) 21 3 R3006N114State5BinaryAt21N3 tail24
-  have tail18:=all_next (R3006N114State5Binary) (reject 11 1) 18 3 R3006N114State5BinaryAt18N3 tail21
-  have tail15:=all_next (R3006N114State5Binary) (reject 11 1) 15 3 R3006N114State5BinaryAt15N3 tail18
-  have tail12:=all_next (R3006N114State5Binary) (reject 11 1) 12 3 R3006N114State5BinaryAt12N3 tail15
-  have tail9:=all_next (R3006N114State5Binary) (reject 11 1) 9 3 R3006N114State5BinaryAt9N3 tail12
-  have tail6:=all_next (R3006N114State5Binary) (reject 11 1) 6 3 R3006N114State5BinaryAt6N3 tail9
-  have tail3:=all_next (R3006N114State5Binary) (reject 11 1) 3 3 R3006N114State5BinaryAt3N3 tail6
-  have tail0:=all_next (R3006N114State5Binary) (reject 11 1) 0 3 R3006N114State5BinaryAt0N3 tail3
+theorem R803006N139State4BinaryDone : (R803006N139State4Binary).all (reject 11 1)=true := by
+  have tail16 : ((R803006N139State4Binary).drop 16).all (reject 11 1)=true := by decide +kernel
+  have tail15:=all_next (R803006N139State4Binary) (reject 11 1) 15 1 R803006N139State4BinaryAt15N1 tail16
+  have tail12:=all_next (R803006N139State4Binary) (reject 11 1) 12 3 R803006N139State4BinaryAt12N3 tail15
+  have tail9:=all_next (R803006N139State4Binary) (reject 11 1) 9 3 R803006N139State4BinaryAt9N3 tail12
+  have tail6:=all_next (R803006N139State4Binary) (reject 11 1) 6 3 R803006N139State4BinaryAt6N3 tail9
+  have tail3:=all_next (R803006N139State4Binary) (reject 11 1) 3 3 R803006N139State4BinaryAt3N3 tail6
+  have tail0:=all_next (R803006N139State4Binary) (reject 11 1) 0 3 R803006N139State4BinaryAt0N3 tail3
   simpa only [List.drop_zero] using tail0
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State5UnaryAt0N3 : (((R3006N114State5Unary).drop 0).take 3).all (reject 11 0)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139State4UnaryAt0N2 : (((R803006N139State4Unary).drop 0).take 2).all (reject 11 0)=true := by decide +kernel
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114State5UnaryAt3N3 : (((R3006N114State5Unary).drop 3).take 3).all (reject 11 0)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3006N114State5UnaryDone : (R3006N114State5Unary).all (reject 11 0)=true := by
-  have tail6 : ((R3006N114State5Unary).drop 6).all (reject 11 0)=true := by decide +kernel
-  have tail3:=all_next (R3006N114State5Unary) (reject 11 0) 3 3 R3006N114State5UnaryAt3N3 tail6
-  have tail0:=all_next (R3006N114State5Unary) (reject 11 0) 0 3 R3006N114State5UnaryAt0N3 tail3
+theorem R803006N139State4UnaryDone : (R803006N139State4Unary).all (reject 11 0)=true := by
+  have tail2 : ((R803006N139State4Unary).drop 2).all (reject 11 0)=true := by decide +kernel
+  have tail0:=all_next (R803006N139State4Unary) (reject 11 0) 0 2 R803006N139State4UnaryAt0N2 tail2
   simpa only [List.drop_zero] using tail0
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114At5N1Expanded : (R3006N114State5Stock).all (reject 12 1)=true := by
-  apply expand_refute cell goal opposite flags guard 9 1 R3006N114State5Stock (by decide +kernel)
-  · exact R3006N114State5BinaryDone
-  · exact R3006N114State5UnaryDone
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+theorem R803006N139At4N1Expanded : (R803006N139State4Stock).all (reject 12 1)=true := by
+  apply expand_refute cell goal opposite flags guard 9 1 R803006N139State4Stock (by decide +kernel)
+  · exact R803006N139State4BinaryDone
+  · exact R803006N139State4UnaryDone
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+def R803006N139State5Stock := ((initial).drop 5).take 1
+def R803006N139State5Binary := R803006N139State5Stock.flatMap (kidsLB cell flags guard 11)
+def R803006N139State5Unary := R803006N139State5Stock.flatMap (kidsLU cell flags guard 11)
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3006N114Done : (initial).all (reject 12 1)=true := by
+theorem R803006N139State5BinaryAt3N3 : (((R803006N139State5Binary).drop 3).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryAt6N3 : (((R803006N139State5Binary).drop 6).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryAt9N3 : (((R803006N139State5Binary).drop 9).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryAt12N3 : (((R803006N139State5Binary).drop 12).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryAt15N3 : (((R803006N139State5Binary).drop 15).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryAt18N3 : (((R803006N139State5Binary).drop 18).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryAt21N3 : (((R803006N139State5Binary).drop 21).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryAt24N3 : (((R803006N139State5Binary).drop 24).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryAt27N3 : (((R803006N139State5Binary).drop 27).take 3).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryAt30N1 : (((R803006N139State5Binary).drop 30).take 1).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryAt0N1 : (((R803006N139State5Binary).drop 0).take 1).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryAt1N1 : (((R803006N139State5Binary).drop 1).take 1).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryAt2N1 : (((R803006N139State5Binary).drop 2).take 1).all (reject 11 1)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5BinaryDone : (R803006N139State5Binary).all (reject 11 1)=true := by
+  have tail31 : ((R803006N139State5Binary).drop 31).all (reject 11 1)=true := by decide +kernel
+  have tail30:=all_next (R803006N139State5Binary) (reject 11 1) 30 1 R803006N139State5BinaryAt30N1 tail31
+  have tail27:=all_next (R803006N139State5Binary) (reject 11 1) 27 3 R803006N139State5BinaryAt27N3 tail30
+  have tail24:=all_next (R803006N139State5Binary) (reject 11 1) 24 3 R803006N139State5BinaryAt24N3 tail27
+  have tail21:=all_next (R803006N139State5Binary) (reject 11 1) 21 3 R803006N139State5BinaryAt21N3 tail24
+  have tail18:=all_next (R803006N139State5Binary) (reject 11 1) 18 3 R803006N139State5BinaryAt18N3 tail21
+  have tail15:=all_next (R803006N139State5Binary) (reject 11 1) 15 3 R803006N139State5BinaryAt15N3 tail18
+  have tail12:=all_next (R803006N139State5Binary) (reject 11 1) 12 3 R803006N139State5BinaryAt12N3 tail15
+  have tail9:=all_next (R803006N139State5Binary) (reject 11 1) 9 3 R803006N139State5BinaryAt9N3 tail12
+  have tail6:=all_next (R803006N139State5Binary) (reject 11 1) 6 3 R803006N139State5BinaryAt6N3 tail9
+  have tail3:=all_next (R803006N139State5Binary) (reject 11 1) 3 3 R803006N139State5BinaryAt3N3 tail6
+  have tail2:=all_next (R803006N139State5Binary) (reject 11 1) 2 1 R803006N139State5BinaryAt2N1 tail3
+  have tail1:=all_next (R803006N139State5Binary) (reject 11 1) 1 1 R803006N139State5BinaryAt1N1 tail2
+  have tail0:=all_next (R803006N139State5Binary) (reject 11 1) 0 1 R803006N139State5BinaryAt0N1 tail1
+  simpa only [List.drop_zero] using tail0
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5UnaryAt0N3 : (((R803006N139State5Unary).drop 0).take 3).all (reject 11 0)=true := by decide +kernel
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139State5UnaryDone : (R803006N139State5Unary).all (reject 11 0)=true := by
+  have tail3 : ((R803006N139State5Unary).drop 3).all (reject 11 0)=true := by decide +kernel
+  have tail0:=all_next (R803006N139State5Unary) (reject 11 0) 0 3 R803006N139State5UnaryAt0N3 tail3
+  simpa only [List.drop_zero] using tail0
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139At5N1Expanded : (R803006N139State5Stock).all (reject 12 1)=true := by
+  apply expand_refute cell goal opposite flags guard 9 1 R803006N139State5Stock (by decide +kernel)
+  · exact R803006N139State5BinaryDone
+  · exact R803006N139State5UnaryDone
+end LaneObligation803006.Parts139
+
+namespace LaneObligation803006.Parts139
+open Lanes LaneObligation803006
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem R803006N139Done : (initial).all (reject 12 1)=true := by
   have tail6 : ((initial).drop 6).all (reject 12 1)=true := by decide +kernel
-  have tail5:=all_next (initial) (reject 12 1) 5 1 R3006N114At5N1Expanded tail6
-  have tail4:=all_next (initial) (reject 12 1) 4 1 R3006N114At4N1 tail5
-  have tail3:=all_next (initial) (reject 12 1) 3 1 R3006N114At3N1 tail4
-  have tail2:=all_next (initial) (reject 12 1) 2 1 R3006N114At2N1Expanded tail3
-  have tail1:=all_next (initial) (reject 12 1) 1 1 R3006N114At1N1 tail2
-  have tail0:=all_next (initial) (reject 12 1) 0 1 R3006N114At0N1 tail1
+  have tail5:=all_next (initial) (reject 12 1) 5 1 R803006N139At5N1Expanded tail6
+  have tail4:=all_next (initial) (reject 12 1) 4 1 R803006N139At4N1Expanded tail5
+  have tail3:=all_next (initial) (reject 12 1) 3 1 R803006N139At3N1 tail4
+  have tail2:=all_next (initial) (reject 12 1) 2 1 R803006N139At2N1Expanded tail3
+  have tail1:=all_next (initial) (reject 12 1) 1 1 R803006N139At1N1 tail2
+  have tail0:=all_next (initial) (reject 12 1) 0 1 R803006N139At0N1 tail1
   simpa only [List.drop_zero] using tail0
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+end LaneObligation803006.Parts139
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.Parts114
+namespace LaneObligation803006
+open Lanes LaneObligation803006.Parts139
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem dead114 : roots114.all rejects114=true := by rw [agrees];exact R3006N114Done
+theorem dead139 : roots139.all rejects139=true := by rw [agrees];exact R803006N139Done
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem valid114 : SubRefute basis 1041235967 12 1 := prove_submat basis config114 (ball_cons valid12 (ball_cons valid16 (ball_cons valid21 (ball_cons valid24 (ball_cons valid28 (ball_cons valid31 (ball_cons valid13 (ball_cons valid14 (ball_cons valid32 (ball_cons valid33 (ball_cons valid5 (ball_cons valid9 (ball_cons valid35 (ball_cons valid37 (ball_cons valid48 (ball_cons valid53 (ball_cons valid58 (ball_cons valid61 (ball_cons valid64 (ball_cons valid66 (ball_cons valid67 (ball_cons valid69 (ball_cons valid73 (ball_cons valid77 (ball_cons valid78 (ball_cons valid88 (ball_cons valid94 (ball_cons valid98 (ball_cons valid101 (ball_cons valid102 (ball_cons valid104 (ball_cons valid105 (ball_cons valid106 (ball_cons valid107 (ball_cons valid108 (ball_cons valid109 (ball_cons valid110 (ball_cons valid111 (ball_cons valid112 (ball_cons valid113 (ball_nil))))))))))))))))))))))))))))))))))))))))) dead114
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006
+theorem valid139 : SubRefute basis 1041235967 12 1 := prove_submat basis config139 (ball_cons valid12 (ball_cons valid19 (ball_cons valid24 (ball_cons valid25 (ball_cons valid28 (ball_cons valid51 (ball_cons valid82 (ball_cons valid97 (ball_cons valid101 (ball_cons valid110 (ball_cons valid113 (ball_cons valid55 (ball_cons valid57 (ball_cons valid60 (ball_cons valid84 (ball_cons valid26 (ball_cons valid27 (ball_cons valid13 (ball_cons valid20 (ball_cons valid5 (ball_cons valid9 (ball_cons valid61 (ball_cons valid85 (ball_cons valid39 (ball_cons valid102 (ball_cons valid89 (ball_cons valid66 (ball_cons valid104 (ball_cons valid45 (ball_cons valid49 (ball_cons valid100 (ball_cons valid95 (ball_cons valid76 (ball_cons valid107 (ball_cons valid81 (ball_cons valid96 (ball_cons valid109 (ball_cons valid111 (ball_cons valid112 (ball_cons valid50 (ball_cons valid114 (ball_cons valid115 (ball_cons valid116 (ball_cons valid32 (ball_cons valid44 (ball_cons valid35 (ball_cons valid38 (ball_cons valid48 (ball_cons valid117 (ball_cons valid118 (ball_cons valid119 (ball_cons valid120 (ball_cons valid68 (ball_cons valid91 (ball_cons valid121 (ball_cons valid122 (ball_cons valid124 (ball_cons valid93 (ball_cons valid73 (ball_cons valid108 (ball_cons valid80 (ball_cons valid125 (ball_cons valid126 (ball_cons valid127 (ball_cons valid128 (ball_cons valid129 (ball_cons valid130 (ball_cons valid131 (ball_cons valid132 (ball_cons valid74 (ball_cons valid75 (ball_cons valid133 (ball_cons valid134 (ball_cons valid94 (ball_cons valid135 (ball_cons valid136 (ball_cons valid137 (ball_cons valid138 (ball_cons valid29 (ball_cons valid54 (ball_cons valid56 (ball_cons valid59 (ball_cons valid83 (ball_cons valid30 (ball_cons valid40 (ball_cons valid18 (ball_cons valid41 (ball_cons valid31 (ball_cons valid23 (ball_cons valid62 (ball_cons valid63 (ball_cons valid86 (ball_cons valid77 (ball_cons valid87 (ball_cons valid64 (ball_cons valid98 (ball_cons valid99 (ball_cons valid88 (ball_cons valid65 (ball_cons valid103 (ball_nil))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) dead139
+end LaneObligation803006
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-abbrev domain := PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.basis
+namespace LaneObligation3006
+theorem valid114 : Lanes.SubRefute basis 1041235967 12 1 := LaneObligation803006.valid139
+end LaneObligation3006
+
+namespace LaneObligation310100
+open Lanes
+def basis : Domain := ⟨30,239727708,[2164802, 4329604, 8659208, 17318416, 31, 992, 31744, 1015808]⟩
+end LaneObligation310100
+
+namespace LaneObligation3001.Faces
+open Lanes
+abbrev base := LaneObligation3001.basis
+def cell : Nat := 33554431
+def goal : Nat := 4846684
+def opposite : Nat := 28707747
+def flags : Nat := 2^156-1
+def inputs := mkInpw base cell goal []
+def liveRoots : List St := (inputs.sublists.filter (okRoot flags 0 0 12)).map (fun l=>⟨0,0-sumC l,l⟩)
+def state (j : Fin 1) : St := liveRoots.getD j.val ⟨0,0,[]⟩
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem correct : checkNode base cell goal opposite flags 0 0 12 [] inputs=true := by decide +kernel
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem count : liveRoots.length=1 := by decide +kernel
+def fits0 (s : St) : Prop :=
+    (∀w∈(s.ws.map W.tt).toFinset,inAvailM 16236015 (avM LaneObligation310100.basis 16236015) (w &&& 16236015)) ∧
+    1≤((s.ws.map W.tt).toFinset.filter (fun w=>isFlatOn 16236015 w=true)).card
+theorem byFace0 (s : St) (ok : fits0 s) (h : SubRefute LaneObligation310100.basis 16236015 11 1) :
+    RootProof cell goal opposite flags 0 12 1 s := by
+  left
+  exact impossibleOnFace LaneObligation310100.basis cell goal 16236015 12 1 1 s (by decide +kernel)
+    (by decide +kernel) (by decide +kernel) ok.1 ok.2 h
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+theorem covers : ∀k : Fin 1,fits0 (state k) := by
+  unfold fits0 inAvailM
+  decide +kernel
+theorem fromFaces
+    (h0 : SubRefute LaneObligation310100.basis 16236015 11 1)
+    : SubRefute base cell 12 1 := by
+  apply proveFromStocks base correct (by simp)
+  change ∀s∈liveRoots,RootProof cell goal opposite flags 0 12 1 s
+  intro s hs
+  obtain ⟨j,hj,eq⟩:=List.getElem_of_mem hs
+  let k : Fin 1 := ⟨j,by rw [count] at hj;exact hj⟩
+  have same : state k=s := by change liveRoots.getD j _=s;rw [List.getD_eq_getElem _ _ hj,eq]
+  rw [←same]
+  exact byFace0 _ (covers k) h0
+end LaneObligation3001.Faces
+
+namespace Compact310100
+open Lanes Lanes.Certificate
+abbrev domain := LaneObligation310100.basis
 def table : List Entry := [
 ⟨0x7380e0,6,[]⟩,
 ⟨0x528000,3,[]⟩,
@@ -7329,154 +7903,94 @@ def table : List Entry := [
 ⟨0x5ad6b,7,[(0xc60,4),(0x48009,4),(0x18c60,5),(0x4a409,5),(0x5ad60,6)]⟩,
 ⟨0xb5ad6b,9,[(0xb5ad60,8),(0xb5ac0b,8),(0xb5ac00,6),(0x5ad6b,8),(0x300c60,4),(0x948009,4),(0xc60,4),(0x48009,4),(0x318c60,5),(0x94a409,5),(0x18c60,5),(0x4a409,5)]⟩,
 ⟨0xd6800d,6,[]⟩,
-⟨0x15a8015,5,[]⟩,
-⟨0x1de801d,7,[(0xd6800d,7),(0x528000,4),(0xd68000,5),(0x15a8015,6),(0x948009,4)]⟩,
 ⟨0xd6b40d,7,[(0xd6800d,7),(0x528000,4),(0x529400,5),(0xd68000,5),(0xd6b400,6)]⟩,
 ⟨0xd681ad,7,[(0xd6800d,7),(0x528000,4),(0x5280a0,5),(0xd68000,5),(0xd681a0,6)]⟩,
-⟨0x19c8019,4,[]⟩,
-⟨0x1bdec1b,8,[(0xb5ac0b,8),(0xb5ac00,6),(0x948009,4),(0x48009,4),(0x19c8019,5)]⟩,
-⟨0x1def41d,8,[(0xd6800d,7),(0x1de801d,8),(0xd6b40d,8),(0x529400,5),(0xd68000,5)]⟩,
 ⟨0xf7bc0f,8,[(0xd6800d,7),(0xd6b40d,8),(0xb5ac0b,8),(0x529400,5),(0xd68000,5)]⟩,
 ⟨0xf781ef,8,[(0xd6800d,7),(0x7380e0,7),(0xd681ad,8),(0xf781e0,8),(0x5280a0,5)]⟩,
-⟨0x1de83bd,8,[(0xd6800d,7),(0x1de801d,8),(0xd681ad,8),(0x5280a0,5),(0xd68000,5)]⟩,
-⟨0x15a82b5,6,[]⟩,
+⟨0xd6b5ad,8,[(0xd6800d,7),(0xd6b40d,8),(0xd681ad,8),(0x529400,5),(0x5280a0,5)]⟩,
 ⟨0x528005,3,[]⟩,
 ⟨0x7380e7,6,[(0x7380e0,7),(0x528000,4),(0x5280a0,5),(0x7000e0,4),(0x528005,4)]⟩,
-⟨0x630000,3,[]⟩,
-⟨0x14a0000,3,[]⟩,
-⟨0x6300c0,4,[]⟩,
-⟨0x14a0280,4,[]⟩,
-⟨0x16b02c0,6,[(0x6000c0,4),(0x630000,4),(0x14a0000,4),(0x6300c0,5),(0x14a0280,5)]⟩,
-⟨0x17b82e0,6,[(0x7380e0,7),(0x528000,4),(0x5280a0,5),(0x16b02c0,7),(0x7000e0,4)]⟩,
-⟨0x16b02d6,7,[(0x16b02c0,7),(0x6000c0,4),(0x630000,4),(0x14a0000,4),(0x6300c0,5)]⟩,
-⟨0x17b82f7,8,[(0x7380e0,7),(0x5280a0,5),(0x528000,4),(0x15a8015,6),(0x15a82b5,7),(0x7380e7,7),(0x17b82e0,7),(0x16b02c0,7),(0x16b02d6,8),(0x7000e0,4),(0x528005,4),(0x738000,4)]⟩,
-⟨0x16b5ac0,7,[(0x16b02c0,7),(0x6000c0,4),(0x630000,4),(0x14a0000,4),(0x6300c0,5)]⟩,
-⟨0x17bdee0,8,[(0x739ce0,9),(0x7380e0,7),(0x529400,5),(0x5280a0,5),(0x528000,4),(0x701ce0,6),(0x739c00,6),(0x5294a0,6),(0x17b82e0,7),(0x16b02c0,7),(0x16b5ac0,8),(0x300c60,4)]⟩,
-⟨0xd6b5ad,8,[(0xd6800d,7),(0xd6b40d,8),(0xd681ad,8),(0x529400,5),(0x5280a0,5)]⟩,
 ⟨0x28005,3,[]⟩,
 ⟨0x29405,4,[]⟩,
 ⟨0x39ce0,5,[]⟩,
 ⟨0x39ce7,7,[(0xc60,4),(0x28005,4),(0x18c60,5),(0x29405,5),(0x39ce0,6)]⟩,
 ⟨0x739ce7,8,[(0x739ce0,9),(0x7380e0,7),(0x529400,5),(0x5280a0,5),(0x528000,4),(0x701ce0,6),(0x739c00,6),(0x5294a0,6),(0x7380e7,7),(0x39ce7,8),(0x300c60,4),(0x7000e0,4)]⟩,
-⟨0xf7bdef,9,[(0x739ce0,9),(0xf7bde0,10),(0xb5ad6b,10),(0xd6800d,7),(0x7380e0,7),(0xd6b40d,8),(0xb5ad60,8),(0xb5ac0b,8),(0xd681ad,8),(0xf781e0,8),(0xf7bc0f,9),(0xf781ef,9)]⟩,
-⟨0x1fffc1f,9,[(0xd6800d,7),(0x1de801d,8),(0xd6b40d,8),(0xb5ac0b,8),(0x1bdec1b,9),(0x1def41d,9),(0xf7bc0f,9),(0xb5ac00,6),(0x739c00,6),(0xd6b400,6),(0x15a8015,6),(0x529400,5)]⟩,
-⟨0x1ff83ff,9,[(0xd6800d,7),(0x7380e0,7),(0x1de801d,8),(0xd681ad,8),(0xf781e0,8),(0xf781ef,9),(0x1de83bd,9),(0x17b82f7,9),(0x15a8015,6),(0xd681a0,6),(0x5280a0,5),(0xd68000,5)]⟩,
-⟨0x1bdef60,7,[(0xb5ad60,8),(0xb5ac00,6),(0x300c60,4),(0xc60,4),(0x318c60,5)]⟩,
-⟨0xc8019,4,[]⟩,
-⟨0x5816b,5,[]⟩,
-⟨0x2d6b,5,[]⟩,
-⟨0x4e73,5,[]⟩,
-⟨0x5ac0b,5,[]⟩,
-⟨0xce419,5,[]⟩,
-⟨0xdef7b,8,[(0x5ad6b,8),(0xc8019,5),(0x18c60,5),(0x4a409,5),(0xc60,4),(0x48009,4),(0x5ad60,6),(0x5816b,6),(0x2d6b,6),(0x4e73,6),(0x5ac0b,6),(0xce419,6)]⟩,
-⟨0x1bdef7b,9,[(0xb5ad6b,10),(0xb5ad60,8),(0xb5ac0b,8),(0x1bdec1b,9),(0xb5ac00,6),(0x1bdef60,8),(0x5ad6b,8),(0xdef7b,9),(0x19c8019,5),(0x318c60,5),(0x94a409,5),(0xc8019,5)]⟩,
-⟨0x1def7bd,9,[(0xd6800d,7),(0x1de801d,8),(0xd6b40d,8),(0xd681ad,8),(0x1def41d,9),(0x1de83bd,9),(0xd6b5ad,9),(0xd6b400,6),(0x15a8015,6),(0xd681a0,6),(0x5294a0,6),(0x529400,5)]⟩,
-⟨0x17bdef7,9,[(0x739ce0,9),(0x7380e0,7),(0x17b82f7,9),(0x17bdee0,9),(0x739ce7,9),(0x701ce0,6),(0x739c00,6),(0x15a8015,6),(0x5294a0,6),(0x529400,5),(0x5280a0,5),(0x528000,4)]⟩,
-⟨0x1ffffe0,9,[(0x739ce0,9),(0xf7bde0,10),(0x7380e0,7),(0xb5ad60,8),(0xf781e0,8),(0x17bdee0,9),(0x701ce0,6),(0xb5ac00,6),(0x739c00,6),(0xd6b400,6),(0xd681a0,6),(0x5294a0,6)]⟩,
 ⟨0xf7bc00,6,[]⟩,
 ⟨0xd6b5a0,6,[]⟩,
-⟨0x15ad415,6,[]⟩,
-⟨0xf7800f,6,[(0xd6800d,7),(0x528000,4),(0xd68000,5),(0x948009,4),(0x528005,4)]⟩]
+⟨0xf7800f,6,[(0xd6800d,7),(0x528000,4),(0xd68000,5),(0x948009,4),(0x528005,4)]⟩,
+⟨0xf03def,7,[(0x701ce0,6),(0x300c60,4),(0x7000e0,4),(0xc60,4),(0x6000c0,4)]⟩,
+⟨0x5280a5,4,[]⟩,
+⟨0x529405,4,[]⟩,
+⟨0xf78000,4,[]⟩,
+⟨0x6300c0,4,[]⟩]
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem connected : linked [] table=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
+end Compact310100
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact310100
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part0Size7 : (((table.drop 0).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
+end Compact310100
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact310100
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part7Size7 : (((table.drop 7).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
+end Compact310100
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact310100
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part14Size7 : (((table.drop 14).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
+end Compact310100
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact310100
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part21Size7 : (((table.drop 21).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
+end Compact310100
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact310100
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part28Size7 : (((table.drop 28).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
+end Compact310100
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact310100
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part35Size7 : (((table.drop 35).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
+end Compact310100
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact310100
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem part42Size7 : (((table.drop 42).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
+end Compact310100
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact310100
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem part49Size7 : (((table.drop 49).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
+theorem part49Size2 : (((table.drop 49).take 2).all (nodeOK domain))=true := by decide +kernel
+end Compact310100
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part56Size7 : (((table.drop 56).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part63Size7 : (((table.drop 63).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part70Size7 : (((table.drop 70).take 7).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem part77Size2 : (((table.drop 77).take 2).all (nodeOK domain))=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.Certificate
+namespace Compact310100
+open Lanes Lanes.Certificate
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem allVerified : table.all (nodeOK domain)=true := by
-  have h79 : (table.drop 79).all (nodeOK domain)=true := by decide +kernel
-  have h77:=all_next table (nodeOK domain) 77 2 part77Size2 h79
-  have h70:=all_next table (nodeOK domain) 70 7 part70Size7 h77
-  have h63:=all_next table (nodeOK domain) 63 7 part63Size7 h70
-  have h56:=all_next table (nodeOK domain) 56 7 part56Size7 h63
-  have h49:=all_next table (nodeOK domain) 49 7 part49Size7 h56
+  have h51 : (table.drop 51).all (nodeOK domain)=true := by decide +kernel
+  have h49:=all_next table (nodeOK domain) 49 2 part49Size2 h51
   have h42:=all_next table (nodeOK domain) 42 7 part42Size7 h49
   have h35:=all_next table (nodeOK domain) 35 7 part35Size7 h42
   have h28:=all_next table (nodeOK domain) 28 7 part28Size7 h35
@@ -7487,230 +8001,220 @@ theorem allVerified : table.all (nodeOK domain)=true := by
   simpa only [List.drop_zero] using h0
 theorem verifiedAt (j : Nat) (h : j<table.length) : SubRefute domain (table[j].mask) (table[j].budget) 1 :=
   derive domain table [] (by simp) connected allVerified _ (List.getElem_mem h)
-end PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
-theorem valid12 : SubRefute basis 7576800 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 12 (by decide +kernel)
-theorem valid21 : SubRefute basis 16236000 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 21 (by decide +kernel)
-theorem valid29 : SubRefute basis 11906411 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 29 (by decide +kernel)
-theorem valid32 : SubRefute basis 31359005 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 32 (by decide +kernel)
-theorem valid33 : SubRefute basis 14070797 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 33 (by decide +kernel)
-theorem valid16 : SubRefute basis 11906400 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 16 (by decide +kernel)
-theorem valid26 : SubRefute basis 11906059 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 26 (by decide +kernel)
-theorem valid34 : SubRefute basis 14057901 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 34 (by decide +kernel)
-theorem valid19 : SubRefute basis 16220640 7 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 19 (by decide +kernel)
-theorem valid30 : SubRefute basis 14057485 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 30 (by decide +kernel)
-theorem valid0 : SubRefute basis 7569632 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 0 (by decide +kernel)
-theorem valid36 : SubRefute basis 29223963 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 36 (by decide +kernel)
-theorem valid37 : SubRefute basis 31388701 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 37 (by decide +kernel)
-theorem valid38 : SubRefute basis 16235535 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 38 (by decide +kernel)
-theorem valid39 : SubRefute basis 16220655 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 39 (by decide +kernel)
-theorem valid40 : SubRefute basis 31359933 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 40 (by decide +kernel)
-theorem valid51 : SubRefute basis 24871671 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 51 (by decide +kernel)
-theorem valid53 : SubRefute basis 24895200 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 53 (by decide +kernel)
-theorem valid54 : SubRefute basis 14071213 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 54 (by decide +kernel)
-theorem valid59 : SubRefute basis 7576807 8 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 59 (by decide +kernel)
-theorem valid60 : SubRefute basis 16236015 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 60 (by decide +kernel)
-theorem valid61 : SubRefute basis 33553439 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 61 (by decide +kernel)
-theorem valid62 : SubRefute basis 33522687 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 62 (by decide +kernel)
-theorem valid71 : SubRefute basis 29224827 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 71 (by decide +kernel)
-theorem valid72 : SubRefute basis 31389629 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 72 (by decide +kernel)
-theorem valid73 : SubRefute basis 24895223 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 73 (by decide +kernel)
-theorem valid74 : SubRefute basis 33554400 9 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 74 (by decide +kernel)
-theorem valid75 : SubRefute basis 16235520 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 75 (by decide +kernel)
-theorem valid76 : SubRefute basis 14071200 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 76 (by decide +kernel)
-theorem valid41 : SubRefute basis 22708917 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 41 (by decide +kernel)
-theorem valid77 : SubRefute basis 22729749 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 77 (by decide +kernel)
-theorem valid78 : SubRefute basis 16220175 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 78 (by decide +kernel)
-theorem valid43 : SubRefute basis 7569639 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 43 (by decide +kernel)
-theorem valid49 : SubRefute basis 24871648 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 49 (by decide +kernel)
-theorem valid48 : SubRefute basis 23790272 6 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 48 (by decide +kernel)
-theorem valid4 : SubRefute basis 7347424 5 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 4 (by decide +kernel)
-theorem valid13 : SubRefute basis 11906048 5 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 13 (by decide +kernel)
-theorem valid5 : SubRefute basis 7576576 5 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 5 (by decide +kernel)
-theorem valid20 : SubRefute basis 14070784 5 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 20 (by decide +kernel)
-theorem valid31 : SubRefute basis 22708245 5 1 := PEqualNP.Outside.V_meta_125011__k14_aux.Compact3001.verifiedAt 31 (by decide +kernel)
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+end Compact310100
+namespace LaneObligation310100
+open Lanes
+theorem valid12 : SubRefute basis 7576800 8 1 := Compact310100.verifiedAt 12 (by decide +kernel)
+theorem valid21 : SubRefute basis 16236000 9 1 := Compact310100.verifiedAt 21 (by decide +kernel)
+theorem valid29 : SubRefute basis 11906411 9 1 := Compact310100.verifiedAt 29 (by decide +kernel)
+theorem valid30 : SubRefute basis 14057485 6 1 := Compact310100.verifiedAt 30 (by decide +kernel)
+theorem valid0 : SubRefute basis 7569632 6 1 := Compact310100.verifiedAt 0 (by decide +kernel)
+theorem valid31 : SubRefute basis 14070797 7 1 := Compact310100.verifiedAt 31 (by decide +kernel)
+theorem valid16 : SubRefute basis 11906400 7 1 := Compact310100.verifiedAt 16 (by decide +kernel)
+theorem valid26 : SubRefute basis 11906059 7 1 := Compact310100.verifiedAt 26 (by decide +kernel)
+theorem valid32 : SubRefute basis 14057901 7 1 := Compact310100.verifiedAt 32 (by decide +kernel)
+theorem valid19 : SubRefute basis 16220640 7 1 := Compact310100.verifiedAt 19 (by decide +kernel)
+theorem valid33 : SubRefute basis 16235535 8 1 := Compact310100.verifiedAt 33 (by decide +kernel)
+theorem valid34 : SubRefute basis 16220655 8 1 := Compact310100.verifiedAt 34 (by decide +kernel)
+theorem valid35 : SubRefute basis 14071213 8 1 := Compact310100.verifiedAt 35 (by decide +kernel)
+theorem valid42 : SubRefute basis 7576807 8 1 := Compact310100.verifiedAt 42 (by decide +kernel)
+theorem valid4 : SubRefute basis 7347424 5 1 := Compact310100.verifiedAt 4 (by decide +kernel)
+theorem valid13 : SubRefute basis 11906048 5 1 := Compact310100.verifiedAt 13 (by decide +kernel)
+theorem valid5 : SubRefute basis 7576576 5 1 := Compact310100.verifiedAt 5 (by decide +kernel)
+theorem valid20 : SubRefute basis 14070784 5 1 := Compact310100.verifiedAt 20 (by decide +kernel)
+theorem valid18 : SubRefute basis 14057888 5 1 := Compact310100.verifiedAt 18 (by decide +kernel)
+theorem valid6 : SubRefute basis 5412000 5 1 := Compact310100.verifiedAt 6 (by decide +kernel)
+theorem valid2 : SubRefute basis 5411840 4 1 := Compact310100.verifiedAt 2 (by decide +kernel)
+theorem valid3 : SubRefute basis 5406880 4 1 := Compact310100.verifiedAt 3 (by decide +kernel)
+theorem valid17 : SubRefute basis 14057472 4 1 := Compact310100.verifiedAt 17 (by decide +kernel)
+theorem valid1 : SubRefute basis 5406720 3 1 := Compact310100.verifiedAt 1 (by decide +kernel)
+theorem valid43 : SubRefute basis 16235520 6 1 := Compact310100.verifiedAt 43 (by decide +kernel)
+theorem valid44 : SubRefute basis 14071200 6 1 := Compact310100.verifiedAt 44 (by decide +kernel)
+theorem valid45 : SubRefute basis 16220175 6 1 := Compact310100.verifiedAt 45 (by decide +kernel)
+theorem valid37 : SubRefute basis 7569639 6 1 := Compact310100.verifiedAt 37 (by decide +kernel)
+theorem valid46 : SubRefute basis 15744495 7 1 := Compact310100.verifiedAt 46 (by decide +kernel)
+theorem valid41 : SubRefute basis 236775 7 1 := Compact310100.verifiedAt 41 (by decide +kernel)
+theorem valid28 : SubRefute basis 372075 7 1 := Compact310100.verifiedAt 28 (by decide +kernel)
+theorem valid14 : SubRefute basis 3247200 4 1 := Compact310100.verifiedAt 14 (by decide +kernel)
+theorem valid24 : SubRefute basis 9741321 4 1 := Compact310100.verifiedAt 24 (by decide +kernel)
+theorem valid47 : SubRefute basis 5406885 4 1 := Compact310100.verifiedAt 47 (by decide +kernel)
+theorem valid48 : SubRefute basis 5411845 4 1 := Compact310100.verifiedAt 48 (by decide +kernel)
+theorem valid49 : SubRefute basis 16220160 4 1 := Compact310100.verifiedAt 49 (by decide +kernel)
+theorem valid50 : SubRefute basis 6488256 4 1 := Compact310100.verifiedAt 50 (by decide +kernel)
+theorem valid15 : SubRefute basis 101472 4 1 := Compact310100.verifiedAt 15 (by decide +kernel)
+theorem valid39 : SubRefute basis 168965 4 1 := Compact310100.verifiedAt 39 (by decide +kernel)
+theorem valid25 : SubRefute basis 304137 4 1 := Compact310100.verifiedAt 25 (by decide +kernel)
+end LaneObligation310100
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes
-def cuts79 : List (Nat×Nat) := [(0x739ce0,9),(0xf7bde0,10),(0xb5ad6b,10),(0x1de801d,8),(0xd6b40d,8),(0xb5ad60,8),(0xb5ac0b,8),(0xd681ad,8),(0xf781e0,8),(0xd6800d,7),(0x7380e0,7),(0x1bdec1b,9),(0x1def41d,9),(0xf7bc0f,9),(0xf781ef,9),(0x1de83bd,9),(0x17b82f7,9),(0x17bdee0,9),(0xd6b5ad,9),(0x739ce7,9),(0xf7bdef,10),(0x1fffc1f,10),(0x1ff83ff,10),(0x1bdef7b,10),(0x1def7bd,10),(0x17bdef7,10),(0x1ffffe0,10),(0xf7bc00,7),(0xd6b5a0,7),(0x15a82b5,7),(0x15ad415,7),(0xf7800f,7),(0x7380e7,7),(0x17b82e0,7),(0x16b02c0,7),(0x701ce0,6),(0xb5ac00,6),(0x739c00,6),(0xd6b400,6),(0x15a8015,6)]
-def input79 := mkInpw basis 33554431 4846684 cuts79
-abbrev rejects79 (s : St) := !noptF 33554431 4846684 28707747 (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+63*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) 12 1 s.ls s.pz s.ws
-abbrev roots79 : List St := (input79.sublists.filter (okRoot (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+63*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (613558435*2^0+630343972*2^30+596523237*2^60+596523235*2^90+579479714*2^120+630610082*2^150+630610277*2^180+647653798*2^210) 12)).map
-    (fun l=>⟨0,Nat.sub (613558435*2^0+630343972*2^30+596523237*2^60+596523235*2^90+579479714*2^120+630610082*2^150+630610277*2^180+647653798*2^210) (sumC l),l⟩)
+namespace LaneObligation310100
+open Lanes
+def cuts51 : List (Nat×Nat) := [(0x739ce0,9),(0xf7bde0,10),(0xb5ad6b,10),(0xd6800d,7),(0x7380e0,7),(0xd6b40d,8),(0xb5ad60,8),(0xb5ac0b,8),(0xd681ad,8),(0xf781e0,8),(0xf7bc0f,9),(0xf781ef,9),(0xd6b5ad,9),(0x739ce7,9),(0x701ce0,6),(0xb5ac00,6),(0x739c00,6),(0xd6b400,6),(0xd681a0,6),(0x5294a0,6),(0x529400,5),(0x5280a0,5),(0xd68000,5),(0x528000,4),(0xf7bc00,7),(0xd6b5a0,7),(0xf7800f,7),(0x7380e7,7),(0xf03def,8),(0x39ce7,8),(0x5ad6b,8),(0x318c60,5),(0x94a409,5),(0x5280a5,5),(0x529405,5),(0xf78000,5),(0x6300c0,5),(0x18c60,5),(0x29405,5),(0x4a409,5)]
+def input51 := mkInpw basis 16236015 4305996 cuts51
+abbrev rejects51 (s : St) := !noptF 16236015 4305996 11930019 (1073741823*2^0+1073741823*2^30+1073741823*2^60+511*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) 11 1 s.ls s.pz s.ws
+abbrev roots51 : List St := (input51.sublists.filter (okRoot (1073741823*2^0+1073741823*2^30+1073741823*2^60+511*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (613554274*2^0+596523235*2^30+629811362*2^60+630610277*2^90+614361510*2^120+596527396*2^150+647653795*2^180+647653798*2^210) 11)).map
+    (fun l=>⟨0,Nat.sub (613554274*2^0+596523235*2^30+629811362*2^60+630610277*2^90+614361510*2^120+596527396*2^150+647653795*2^180+647653798*2^210) (sumC l),l⟩)
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem config79 : checkNode basis 33554431 4846684 28707747 (1073741823*2^0+1073741823*2^30+1073741823*2^60+1073741823*2^90+1073741823*2^120+63*2^150) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (613558435*2^0+630343972*2^30+596523237*2^60+596523235*2^90+579479714*2^120+630610082*2^150+630610277*2^180+647653798*2^210) 12 cuts79 input79=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
-def cell : Nat := 33554431
-def goal : Nat := 4846684
-def opposite : Nat := 28707747
-def flags : Nat := 2^156-1
+theorem config51 : checkNode basis 16236015 4305996 11930019 (1073741823*2^0+1073741823*2^30+1073741823*2^60+511*2^90) (545392672*2^0+545392672*2^30+545392672*2^60+545392672*2^90+545392672*2^120+545392672*2^150+545392672*2^180+545392672*2^210) (613554274*2^0+596523235*2^30+629811362*2^60+630610277*2^90+614361510*2^120+596527396*2^150+647653795*2^180+647653798*2^210) 11 cuts51 input51=true := by decide +kernel
+end LaneObligation310100
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
+def cell : Nat := 16236015
+def goal : Nat := 4305996
+def opposite : Nat := 11930019
+def flags : Nat := 2^99-1
 def guard : Nat := packedGuard 40
 def reject (k nu : Nat) (s : St) := !noptF cell goal opposite flags guard k nu s.ls s.pz s.ws
-def initial := roots79
+def initial := roots51
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem agrees : rejects79=reject 12 1 := rfl
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+theorem agrees : rejects51=reject 11 1 := rfl
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
-def R3001N79State0Stock := ((initial).drop 0).take 1
-def R3001N79State0Binary := R3001N79State0Stock.flatMap (kidsLB cell flags guard 11)
-def R3001N79State0Unary := R3001N79State0Stock.flatMap (kidsLU cell flags guard 11)
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
+def R310100N51State0Stock := ((initial).drop 0).take 1
+def R310100N51State0Binary := R310100N51State0Stock.flatMap (kidsLB cell flags guard 10)
+def R310100N51State0Unary := R310100N51State0Stock.flatMap (kidsLU cell flags guard 10)
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79State0BinaryAt0N3 : (((R3001N79State0Binary).drop 0).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+theorem R310100N51State0BinaryAt0N3 : (((R310100N51State0Binary).drop 0).take 3).all (reject 10 1)=true := by decide +kernel
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79State0BinaryAt3N3 : (((R3001N79State0Binary).drop 3).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+theorem R310100N51State0BinaryAt3N3 : (((R310100N51State0Binary).drop 3).take 3).all (reject 10 1)=true := by decide +kernel
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79State0BinaryAt6N3 : (((R3001N79State0Binary).drop 6).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+theorem R310100N51State0BinaryAt6N3 : (((R310100N51State0Binary).drop 6).take 3).all (reject 10 1)=true := by decide +kernel
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79State0BinaryAt9N3 : (((R3001N79State0Binary).drop 9).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+theorem R310100N51State0BinaryAt9N3 : (((R310100N51State0Binary).drop 9).take 3).all (reject 10 1)=true := by decide +kernel
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79State0BinaryAt12N3 : (((R3001N79State0Binary).drop 12).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+theorem R310100N51State0BinaryAt12N3 : (((R310100N51State0Binary).drop 12).take 3).all (reject 10 1)=true := by decide +kernel
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79State0BinaryAt15N3 : (((R3001N79State0Binary).drop 15).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+theorem R310100N51State0BinaryAt15N3 : (((R310100N51State0Binary).drop 15).take 3).all (reject 10 1)=true := by decide +kernel
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79State0BinaryAt18N3 : (((R3001N79State0Binary).drop 18).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+theorem R310100N51State0BinaryAt18N3 : (((R310100N51State0Binary).drop 18).take 3).all (reject 10 1)=true := by decide +kernel
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79State0BinaryAt21N3 : (((R3001N79State0Binary).drop 21).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+theorem R310100N51State0BinaryAt21N3 : (((R310100N51State0Binary).drop 21).take 3).all (reject 10 1)=true := by decide +kernel
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79State0BinaryAt24N3 : (((R3001N79State0Binary).drop 24).take 3).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3001N79State0BinaryAt27N2 : (((R3001N79State0Binary).drop 27).take 2).all (reject 11 1)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem R3001N79State0BinaryDone : (R3001N79State0Binary).all (reject 11 1)=true := by
-  have tail29 : ((R3001N79State0Binary).drop 29).all (reject 11 1)=true := by decide +kernel
-  have tail27:=all_next (R3001N79State0Binary) (reject 11 1) 27 2 R3001N79State0BinaryAt27N2 tail29
-  have tail24:=all_next (R3001N79State0Binary) (reject 11 1) 24 3 R3001N79State0BinaryAt24N3 tail27
-  have tail21:=all_next (R3001N79State0Binary) (reject 11 1) 21 3 R3001N79State0BinaryAt21N3 tail24
-  have tail18:=all_next (R3001N79State0Binary) (reject 11 1) 18 3 R3001N79State0BinaryAt18N3 tail21
-  have tail15:=all_next (R3001N79State0Binary) (reject 11 1) 15 3 R3001N79State0BinaryAt15N3 tail18
-  have tail12:=all_next (R3001N79State0Binary) (reject 11 1) 12 3 R3001N79State0BinaryAt12N3 tail15
-  have tail9:=all_next (R3001N79State0Binary) (reject 11 1) 9 3 R3001N79State0BinaryAt9N3 tail12
-  have tail6:=all_next (R3001N79State0Binary) (reject 11 1) 6 3 R3001N79State0BinaryAt6N3 tail9
-  have tail3:=all_next (R3001N79State0Binary) (reject 11 1) 3 3 R3001N79State0BinaryAt3N3 tail6
-  have tail0:=all_next (R3001N79State0Binary) (reject 11 1) 0 3 R3001N79State0BinaryAt0N3 tail3
+theorem R310100N51State0BinaryDone : (R310100N51State0Binary).all (reject 10 1)=true := by
+  have tail24 : ((R310100N51State0Binary).drop 24).all (reject 10 1)=true := by decide +kernel
+  have tail21:=all_next (R310100N51State0Binary) (reject 10 1) 21 3 R310100N51State0BinaryAt21N3 tail24
+  have tail18:=all_next (R310100N51State0Binary) (reject 10 1) 18 3 R310100N51State0BinaryAt18N3 tail21
+  have tail15:=all_next (R310100N51State0Binary) (reject 10 1) 15 3 R310100N51State0BinaryAt15N3 tail18
+  have tail12:=all_next (R310100N51State0Binary) (reject 10 1) 12 3 R310100N51State0BinaryAt12N3 tail15
+  have tail9:=all_next (R310100N51State0Binary) (reject 10 1) 9 3 R310100N51State0BinaryAt9N3 tail12
+  have tail6:=all_next (R310100N51State0Binary) (reject 10 1) 6 3 R310100N51State0BinaryAt6N3 tail9
+  have tail3:=all_next (R310100N51State0Binary) (reject 10 1) 3 3 R310100N51State0BinaryAt3N3 tail6
+  have tail0:=all_next (R310100N51State0Binary) (reject 10 1) 0 3 R310100N51State0BinaryAt0N3 tail3
   simpa only [List.drop_zero] using tail0
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79State0UnaryAt0N3 : (((R3001N79State0Unary).drop 0).take 3).all (reject 11 0)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+theorem R310100N51State0UnaryAt0N3 : (((R310100N51State0Unary).drop 0).take 3).all (reject 10 0)=true := by decide +kernel
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79State0UnaryAt3N2 : (((R3001N79State0Unary).drop 3).take 2).all (reject 11 0)=true := by decide +kernel
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+theorem R310100N51State0UnaryAt3N2 : (((R310100N51State0Unary).drop 3).take 2).all (reject 10 0)=true := by decide +kernel
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79State0UnaryDone : (R3001N79State0Unary).all (reject 11 0)=true := by
-  have tail5 : ((R3001N79State0Unary).drop 5).all (reject 11 0)=true := by decide +kernel
-  have tail3:=all_next (R3001N79State0Unary) (reject 11 0) 3 2 R3001N79State0UnaryAt3N2 tail5
-  have tail0:=all_next (R3001N79State0Unary) (reject 11 0) 0 3 R3001N79State0UnaryAt0N3 tail3
+theorem R310100N51State0UnaryDone : (R310100N51State0Unary).all (reject 10 0)=true := by
+  have tail5 : ((R310100N51State0Unary).drop 5).all (reject 10 0)=true := by decide +kernel
+  have tail3:=all_next (R310100N51State0Unary) (reject 10 0) 3 2 R310100N51State0UnaryAt3N2 tail5
+  have tail0:=all_next (R310100N51State0Unary) (reject 10 0) 0 3 R310100N51State0UnaryAt0N3 tail3
   simpa only [List.drop_zero] using tail0
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79At0N1Expanded : (R3001N79State0Stock).all (reject 12 1)=true := by
-  apply expand_refute cell goal opposite flags guard 9 1 R3001N79State0Stock (by decide +kernel)
-  · exact R3001N79State0BinaryDone
-  · exact R3001N79State0UnaryDone
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+theorem R310100N51At0N1Expanded : (R310100N51State0Stock).all (reject 11 1)=true := by
+  apply expand_refute cell goal opposite flags guard 8 1 R310100N51State0Stock (by decide +kernel)
+  · exact R310100N51State0BinaryDone
+  · exact R310100N51State0UnaryDone
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+namespace LaneObligation310100.Parts51
+open Lanes LaneObligation310100
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem R3001N79Done : (initial).all (reject 12 1)=true := by
-  have tail1 : ((initial).drop 1).all (reject 12 1)=true := by decide +kernel
-  have tail0:=all_next (initial) (reject 12 1) 0 1 R3001N79At0N1Expanded tail1
+theorem R310100N51Done : (initial).all (reject 11 1)=true := by
+  have tail1 : ((initial).drop 1).all (reject 11 1)=true := by decide +kernel
+  have tail0:=all_next (initial) (reject 11 1) 0 1 R310100N51At0N1Expanded tail1
   simpa only [List.drop_zero] using tail0
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+end LaneObligation310100.Parts51
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
-open PEqualNP.Outside.V_meta_125011__k14_aux.Lanes PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.Parts79
+namespace LaneObligation310100
+open Lanes LaneObligation310100.Parts51
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem dead79 : roots79.all rejects79=true := by rw [agrees];exact R3001N79Done
+theorem dead51 : roots51.all rejects51=true := by rw [agrees];exact R310100N51Done
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem valid79 : SubRefute basis 33554431 12 1 := prove_submat basis config79 (ball_cons valid12 (ball_cons valid21 (ball_cons valid29 (ball_cons valid32 (ball_cons valid33 (ball_cons valid16 (ball_cons valid26 (ball_cons valid34 (ball_cons valid19 (ball_cons valid30 (ball_cons valid0 (ball_cons valid36 (ball_cons valid37 (ball_cons valid38 (ball_cons valid39 (ball_cons valid40 (ball_cons valid51 (ball_cons valid53 (ball_cons valid54 (ball_cons valid59 (ball_cons valid60 (ball_cons valid61 (ball_cons valid62 (ball_cons valid71 (ball_cons valid72 (ball_cons valid73 (ball_cons valid74 (ball_cons valid75 (ball_cons valid76 (ball_cons valid41 (ball_cons valid77 (ball_cons valid78 (ball_cons valid43 (ball_cons valid49 (ball_cons valid48 (ball_cons valid4 (ball_cons valid13 (ball_cons valid5 (ball_cons valid20 (ball_cons valid31 (ball_nil))))))))))))))))))))))))))))))))))))))))) dead79
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001
+theorem valid51 : SubRefute basis 16236015 11 1 := prove_submat basis config51 (ball_cons valid12 (ball_cons valid21 (ball_cons valid29 (ball_cons valid30 (ball_cons valid0 (ball_cons valid31 (ball_cons valid16 (ball_cons valid26 (ball_cons valid32 (ball_cons valid19 (ball_cons valid33 (ball_cons valid34 (ball_cons valid35 (ball_cons valid42 (ball_cons valid4 (ball_cons valid13 (ball_cons valid5 (ball_cons valid20 (ball_cons valid18 (ball_cons valid6 (ball_cons valid2 (ball_cons valid3 (ball_cons valid17 (ball_cons valid1 (ball_cons valid43 (ball_cons valid44 (ball_cons valid45 (ball_cons valid37 (ball_cons valid46 (ball_cons valid41 (ball_cons valid28 (ball_cons valid14 (ball_cons valid24 (ball_cons valid47 (ball_cons valid48 (ball_cons valid49 (ball_cons valid50 (ball_cons valid15 (ball_cons valid39 (ball_cons valid25 (ball_nil))))))))))))))))))))))))))))))))))))))))) dead51
+end LaneObligation310100
 
-namespace PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401
-theorem valid186 : PEqualNP.Outside.V_meta_125011__k14_aux.Lanes.SubRefute basis 1073741823 13 1 := TwoFaces.fromFaces PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3006.valid114 PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation3001.valid79
-end PEqualNP.Outside.V_meta_125011__k14_aux.LaneObligation1401
+namespace LaneObligation3001
+theorem valid79 : Lanes.SubRefute basis 33554431 12 1 := LaneObligation3001.Faces.fromFaces LaneObligation310100.valid51
+end LaneObligation3001
+
+namespace LaneObligation1401
+theorem valid186 : Lanes.SubRefute basis 1073741823 13 1 := TwoFaces.fromFaces LaneObligation3006.valid114 LaneObligation3001.valid79
+end LaneObligation1401
+
+end PEqualNP.Outside.V_meta_125011__k14_aux
 
 theorem PEqualNP.Outside.V_meta_125011__k14 : ((∃ C : PEqualNP.CircuitLowerBounds.Circuit,
   PEqualNP.MetaComplexity.FanInTwo C ∧
